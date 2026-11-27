@@ -1,0 +1,235 @@
+<UserControl x:Class="ArcWpf.Showcase.Pages.FoundationPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf">
+  <StackPanel>
+    <Border Style="{StaticResource ShowcaseCard}" Tag="Live appearance preview|accent theme contrast interaction states hover focus disabled">
+      <StackPanel>
+        <TextBlock Text="Live appearance preview" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+        <TextBlock Text="Change appearance or accent in the sidebar. Use the pointer or Tab key to compare interactive states." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+        <WrapPanel>
+          <Button Content="Primary action" Style="{StaticResource PrimaryButton}" Margin="0,0,8,8"/>
+          <Button Content="Secondary action" Margin="0,0,8,8"/>
+          <Button Content="Delete" Style="{StaticResource DangerButton}" Margin="0,0,8,8"/>
+          <Button Content="Disabled primary" Style="{StaticResource PrimaryButton}" IsEnabled="False" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <WrapPanel Margin="0,4,0,8">
+          <CheckBox Content="Selected" IsChecked="True" Margin="0,0,16,8"/>
+          <ToggleButton Style="{StaticResource ArcSwitchStyle}" Content="Enabled" IsChecked="True" Margin="0,0,16,8"/>
+          <ui:ArcBadge Content="Accent" Tone="Accent" Margin="0,0,8,8"/>
+          <ui:ArcBadge Content="Success" Tone="Success" Margin="0,0,8,8"/>
+        </WrapPanel>
+        <ComboBox SelectedIndex="0" AutomationProperties.Name="Selection preview" Width="220" HorizontalAlignment="Left" Margin="0,0,0,8">
+          <ComboBoxItem Content="Selected"/><ComboBoxItem Content="Available"/><ComboBoxItem Content="Unavailable" IsEnabled="False"/>
+        </ComboBox>
+        <Slider x:Name="AccentPreviewSlider" Minimum="0" Maximum="100" Value="65" AutomationProperties.Name="Accent slider" Margin="0,4,0,8"/>
+        <ProgressBar Minimum="0" Maximum="100" Value="{Binding Value, ElementName=AccentPreviewSlider}" Height="6" Margin="0,0,0,12"/>
+        <TextBox Text="Select text to preview editor selection" AutomationProperties.Name="Accent selection preview"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ShowcaseCard}" Tag="Semantic colors|palette brushes semantic tokens">
+      <StackPanel>
+        <TextBlock Text="Semantic colors" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+        <TextBlock Text="Live brush values are shown as #AARRGGBB. Translucent brushes are composited over the sample surface." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+        <TextBlock Text="Surfaces" Style="{StaticResource FieldLabelStyle}" Margin="0,4,0,8"/>
+        <WrapPanel>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="WindowBackgroundBrush" Background="{DynamicResource WindowBackgroundBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SidebarBackgroundBrush" Background="{DynamicResource SidebarBackgroundBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SurfaceBrush" Background="{DynamicResource SurfaceBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SurfaceMutedBrush" Background="{DynamicResource SurfaceMutedBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="InputBackgroundBrush" Background="{DynamicResource InputBackgroundBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="OverlayBrush" Background="{DynamicResource OverlayBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="LoadingBackdropBrush" Background="{DynamicResource LoadingBackdropBrush}"/>
+        </WrapPanel>
+        <TextBlock Text="Text and borders" Style="{StaticResource FieldLabelStyle}" Margin="0,4,0,8"/>
+        <WrapPanel>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="PrimaryTextBrush" Background="{DynamicResource PrimaryTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="MutedTextBrush" Background="{DynamicResource MutedTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="DisabledTextBrush" Background="{DynamicResource DisabledTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="OnAccentBrush" Background="{DynamicResource OnAccentBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="OnDangerBrush" Background="{DynamicResource OnDangerBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="EditorSelectionTextBrush" Background="{DynamicResource EditorSelectionTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="BorderBrush" Background="{DynamicResource BorderBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="BorderStrongBrush" Background="{DynamicResource BorderStrongBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="InputBorderBrush" Background="{DynamicResource InputBorderBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="InputHoverBorderBrush" Background="{DynamicResource InputHoverBorderBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="FocusBorderBrush" Background="{DynamicResource FocusBorderBrush}"/>
+        </WrapPanel>
+        <TextBlock Text="Accent and selection" Style="{StaticResource FieldLabelStyle}" Margin="0,4,0,8"/>
+        <WrapPanel>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="AccentBrush" Background="{DynamicResource AccentBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="AccentHoverBrush" Background="{DynamicResource AccentHoverBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="AccentPressedBrush" Background="{DynamicResource AccentPressedBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="AccentTextBrush" Background="{DynamicResource AccentTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SubtleAccentBrush" Background="{DynamicResource SubtleAccentBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="HoverBrush" Background="{DynamicResource HoverBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SelectedBrush" Background="{DynamicResource SelectedBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="InactiveSelectedBrush" Background="{DynamicResource InactiveSelectedBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="EditorSelectionBrush" Background="{DynamicResource EditorSelectionBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="PressedOverlayBrush" Background="{DynamicResource PressedOverlayBrush}"/>
+        </WrapPanel>
+        <TextBlock Text="Feedback and scrolling" Style="{StaticResource FieldLabelStyle}" Margin="0,4,0,8"/>
+        <WrapPanel>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="DangerBrush" Background="{DynamicResource DangerBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="DangerHoverBrush" Background="{DynamicResource DangerHoverBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="DangerTextBrush" Background="{DynamicResource DangerTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="DangerSubtleBrush" Background="{DynamicResource DangerSubtleBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SuccessTextBrush" Background="{DynamicResource SuccessTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="SuccessSubtleBrush" Background="{DynamicResource SuccessSubtleBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="WarningTextBrush" Background="{DynamicResource WarningTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="WarningSubtleBrush" Background="{DynamicResource WarningSubtleBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="InfoTextBrush" Background="{DynamicResource InfoTextBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="InfoSubtleBrush" Background="{DynamicResource InfoSubtleBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="ScrollThumbBrush" Background="{DynamicResource ScrollThumbBrush}"/>
+          <ContentControl Style="{StaticResource ShowcaseSwatch}" Tag="ScrollThumbHoverBrush" Background="{DynamicResource ScrollThumbHoverBrush}"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ShowcaseCard}" Tag="Typography|font sizes text styles">
+      <StackPanel>
+        <TextBlock Text="Typography" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+        <TextBlock Text="Compare the shared text styles and their hierarchy." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+        <TextBlock Text="Headline" Style="{StaticResource TextHeadline}" Margin="0,0,0,8"/>
+        <TextBlock Text="Section title" Style="{StaticResource TextTitle}" Margin="0,0,0,8"/>
+        <TextBlock Text="Body text and interface labels" FontSize="{DynamicResource FontSizeBody}" Margin="0,0,0,8"/>
+        <TextBlock Text="Caption and supporting text" Style="{StaticResource ShowcaseCaption}"/>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ShowcaseCard}" Tag="Spacing|spacing tokens">
+      <StackPanel>
+        <TextBlock Text="Spacing" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+        <TextBlock Text="The spacing scale is measured in device-independent pixels (DIP)." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+        <WrapPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource Space1}" Height="16" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="Space1" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource Space1}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource Space2}" Height="16" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="Space2" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource Space2}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource Space3}" Height="16" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="Space3" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource Space3}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource Space4}" Height="16" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="Space4" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource Space4}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource Space5}" Height="16" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="Space5" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource Space5}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource Space6}" Height="16" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="Space6" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource Space6}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ShowcaseCard}" Tag="Corner radius|radius rounded corners">
+      <StackPanel>
+        <TextBlock Text="Corner radius" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+        <TextBlock Text="Compare shared corner roles." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+        <WrapPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="36" Height="36" CornerRadius="{DynamicResource RadiusFocus}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="RadiusFocus" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource RadiusFocus}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="36" Height="36" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="RadiusSmall" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource RadiusSmall}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="36" Height="36" CornerRadius="{DynamicResource RadiusMedium}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="RadiusMedium" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource RadiusMedium}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="36" Height="36" CornerRadius="{DynamicResource RadiusLarge}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="RadiusLarge" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource RadiusLarge}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource ShowcaseCard}" Tag="Control metrics|size dimensions heights hit targets">
+      <StackPanel>
+        <TextBlock Text="Control metrics" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+        <TextBlock Text="The rectangles represent actual control heights or square action sizes." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+        <WrapPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="64" Height="{DynamicResource ControlHeightSmall}" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="ControlHeightSmall" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource ControlHeightSmall}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="64" Height="{DynamicResource ControlHeightCompact}" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="ControlHeightCompact" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource ControlHeightCompact}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="64" Height="{DynamicResource ControlHeight}" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="ControlHeight" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource ControlHeight}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="64" Height="{DynamicResource ControlHeightComfortable}" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="ControlHeightComfortable" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource ControlHeightComfortable}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource InlineActionSize}" Height="{DynamicResource InlineActionSize}" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="InlineActionSize" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource InlineActionSize}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+          <StackPanel Width="144" Margin="0,0,12,12">
+            <Border Height="48" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusSmall}" Padding="4">
+              <Border Width="{DynamicResource IconButtonSize}" Height="{DynamicResource IconButtonSize}" CornerRadius="{DynamicResource RadiusSmall}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource SubtleAccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="1"/>
+            </Border>
+            <TextBlock Text="IconButtonSize" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+            <ContentControl Content="{DynamicResource IconButtonSize}" FontSize="{DynamicResource FontSizeSmall}" Foreground="{DynamicResource PrimaryTextBrush}" Focusable="False" IsTabStop="False"/>
+          </StackPanel>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

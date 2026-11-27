@@ -1,0 +1,41 @@
+<ui:ArcWindow x:Class="ArcWpf.PackageSmoke.MainWindow"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf"
+              xmlns:assist="clr-namespace:ArcWpf.Behaviors;assembly=ArcWpf"
+              Title="Package smoke"
+              Width="620" Height="400"
+              Style="{StaticResource ArcWindowStyle}">
+  <StackPanel Margin="16">
+    <TextBlock Text="ArcWpf Package Smoke" Style="{StaticResource TextHeadline}" />
+    <ui:FormField Label="Input">
+      <TextBox assist:InputAssist.Placeholder="Package-backed input" />
+    </ui:FormField>
+    <Button Content="Continue" Style="{StaticResource PrimaryButton}"/>
+    <ToggleButton Content="Enabled" Style="{StaticResource ArcSwitchStyle}"/>
+    <DatePicker/>
+    <Calendar Visibility="Collapsed"/>
+    <ListView Height="70">
+      <ListView.View><GridView><GridViewColumn Header="Name" Width="120"/></GridView></ListView.View>
+      <ListViewItem Content="Sample"/>
+    </ListView>
+    <Menu><MenuItem Header="_File"><MenuItem Header="_Open"/></MenuItem></Menu>
+    <ToolBarTray IsLocked="True"><ToolBar><Button Content="Action"/></ToolBar></ToolBarTray>
+    <RichTextBox Height="50"/>
+    <StatusBar><StatusBarItem Content="Ready"/></StatusBar>
+    <DataGrid Style="{StaticResource ReadOnlyDataGridStyle}" Height="100"/>
+    <ui:ArcSearchBox Placeholder="Search" AutomationProperties.Name="Search"/>
+    <ui:ArcNumberBox Value="3" Minimum="0" Maximum="10"/>
+    <ui:ArcInfoBar Title="Package ready" Severity="Success"/>
+    <ui:ArcToastHost/>
+    <ui:ArcSplitButton Content="Export"/>
+    <ui:ArcSegmentedControl SelectedIndex="0"><ListBoxItem Content="List"/><ListBoxItem Content="Grid"/></ui:ArcSegmentedControl>
+    <ui:ArcBreadcrumbBar><ui:ArcBreadcrumbItem Content="Home"/><ui:ArcBreadcrumbItem Content="Current"/></ui:ArcBreadcrumbBar>
+    <ui:ArcEmptyState Title="No results"/>
+    <ui:ArcBadge Content="Ready" Tone="Success"/>
+    <ui:ArcTag Content="Filter" IsRemovable="True"/>
+    <ui:ArcNavigationView SelectedIndex="0"><ui:ArcNavigationItem Content="Files"/></ui:ArcNavigationView>
+    <ui:ArcSkeleton Height="12"/>
+    <ui:ArcSettingsCard Header="Notifications"><CheckBox Content="Enabled"/></ui:ArcSettingsCard>
+  </StackPanel>
+</ui:ArcWindow>

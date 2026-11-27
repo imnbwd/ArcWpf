@@ -1,0 +1,176 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ArcWpf.Behaviors"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <!--
+    Property-level styles keep sorting, editing, and row virtualization on the native DataGrid.
+    Horizontal rules only, matching a file list rather than a spreadsheet.
+  -->
+  <Style TargetType="DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource SurfaceMutedBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="Height" Value="{DynamicResource ListRowHeight}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="SeparatorBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+
+  <Style TargetType="DataGridCell">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="12,0"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="DataGridCell">
+          <Border x:Name="CellChrome"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  SnapsToDevicePixels="True">
+            <Grid>
+              <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+              <Border x:Name="CellFocus" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource FocusBorderBrush}"
+                      Visibility="Collapsed" IsHitTestVisible="False"/>
+              <Border x:Name="CellError" BorderThickness="1" BorderBrush="{DynamicResource DangerTextBrush}"
+                      Visibility="Collapsed" IsHitTestVisible="False"/>
+            </Grid>
+          </Border>
+          <!-- Cell.BorderBrush may be locally supplied by WPF; paint focus at template priority. -->
+          <ControlTemplate.Triggers>
+            <Trigger Property="controls:FocusCue.Visible" Value="True">
+              <Setter TargetName="CellFocus" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+              <Setter TargetName="CellError" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="CellFocus" Property="Background" Value="{DynamicResource DangerTextBrush}"/>
+              <Setter Property="ToolTip" Value="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsSelected" Value="True"/>
+          <Condition Property="Selector.IsSelectionActive" Value="False"/>
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource InactiveSelectedBrush}"/>
+      </MultiTrigger>
+
+    </Style.Triggers>
+  </Style>
+
+  <Style TargetType="DataGridRow">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource ListRowHeight}"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="3,0,0,0"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="ValidationErrorTemplate" Value="{x:Null}"/>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}"/>
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
+      </Trigger>
+      <!-- Selected takes precedence over hover; inactive selection remains visible
+           without keeping the active blue selection stripe. -->
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsSelected" Value="True"/>
+          <Condition Property="IsMouseOver" Value="True"/>
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
+      </MultiTrigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsSelected" Value="True"/>
+          <Condition Property="Selector.IsSelectionActive" Value="False"/>
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource InactiveSelectedBrush}"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+      </MultiTrigger>
+      <Trigger Property="Validation.HasError" Value="True">
+        <Setter Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
+        <Setter Property="ToolTip" Value="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style TargetType="DataGrid">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="RowBackground" Value="Transparent"/>
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
+    <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+    <Setter Property="HeadersVisibility" Value="Column"/>
+    <Setter Property="RowHeaderWidth" Value="0"/>
+    <Setter Property="RowHeight" Value="{DynamicResource ListRowHeight}"/>
+    <Setter Property="ColumnHeaderHeight" Value="{DynamicResource ListRowHeight}"/>
+
+    <Setter Property="EnableRowVirtualization" Value="True"/>
+    <Setter Property="EnableColumnVirtualization" Value="True"/>
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+    <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+  </Style>
+  <Style x:Key="CompactDataGridRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeightCompact}"/>
+  </Style>
+  <Style x:Key="CompactDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+    <Setter Property="Height" Value="{DynamicResource ControlHeightCompact}"/>
+  </Style>
+  <Style x:Key="CompactDataGridStyle" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="RowHeight" Value="{DynamicResource ControlHeightCompact}"/>
+    <Setter Property="ColumnHeaderHeight" Value="{DynamicResource ControlHeightCompact}"/>
+    <Setter Property="RowStyle" Value="{StaticResource CompactDataGridRowStyle}"/>
+    <Setter Property="ColumnHeaderStyle" Value="{StaticResource CompactDataGridColumnHeaderStyle}"/>
+  </Style>
+  <!-- Opt-in editing presentation; native editing, sorting and virtualization remain intact. -->
+  <Style x:Key="EditableDataGridStyle" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="HeadersVisibility" Value="All"/>
+    <Setter Property="RowHeaderWidth" Value="28"/>
+    <!-- RowHeight is a Double; use a typed NaN to bypass BAML string conversion. -->
+    <Setter Property="RowHeight" Value="{x:Static sys:Double.NaN}"/>
+  </Style>
+  <!-- A flat, full-bleed workspace surface is opt-in; embedded grids stay elevated. -->
+  <Style x:Key="WorkspaceDataGridStyle" TargetType="DataGrid"
+         BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+  </Style>
+
+  <!-- Operational defaults are opt-in, so normal DataGrid editing is preserved. -->
+  <Style x:Key="ReadOnlyDataGridStyle" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="CanUserAddRows" Value="False"/>
+    <Setter Property="CanUserResizeRows" Value="False"/>
+    <Setter Property="AutoGenerateColumns" Value="False"/>
+    <Setter Property="IsReadOnly" Value="True"/>
+  </Style>
+
+  <!-- Common file-browser combination: opt-in read-only behavior plus a flat workspace surface. -->
+  <Style x:Key="ReadOnlyWorkspaceDataGridStyle" TargetType="DataGrid"
+         BasedOn="{StaticResource ReadOnlyDataGridStyle}">
+    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+  </Style>
+</ResourceDictionary>

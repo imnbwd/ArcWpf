@@ -1,0 +1,32 @@
+name: Windows CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore
+        run: dotnet restore ArcWpf.slnx
+      - name: Build
+        run: dotnet build ArcWpf.slnx --no-restore --configuration Release
+      - name: Test
+        run: dotnet test ArcWpf.slnx --no-build --configuration Release --verbosity normal
+      - name: Pack local NuGet for validation (never publish)
+        shell: pwsh
+        run: |
+          dotnet pack src/ArcWpf/ArcWpf.csproj -c Release --no-build -p:PackageVersion=0.0.0-ci.1 -o "$env:RUNNER_TEMP/arcwpf-packages"
+          if ($LASTEXITCODE -ne 0) { throw "NuGet pack failed." }
+      - name: Smoke-test an independent WPF NuGet consumer
+        shell: pwsh
+        run: |
+          & ./.github/scripts/verify-nuget-package.ps1 -Version "0.0.0-ci.1" -PackageDir "$env:RUNNER_TEMP/arcwpf-packages"

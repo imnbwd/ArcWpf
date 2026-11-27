@@ -1,0 +1,131 @@
+<UserControl x:Class="ArcWpf.Showcase.Pages.FeedbackPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf"
+             xmlns:assist="clr-namespace:ArcWpf.Behaviors;assembly=ArcWpf">
+  <StackPanel>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Message dialogs|MessageBox ArcMessageBox confirmation">
+          <StackPanel>
+            <TextBlock Text="Message dialogs" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Modal messages, confirmations and retry flows. Supports Esc, Enter, details and dark theme."
+                       Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,14"/>
+            <WrapPanel>
+              <Button Content="Information" Style="{StaticResource SecondaryButton}" Click="MessageInfo_Click" Margin="0,0,8,8"/>
+              <Button Content="Success" Style="{StaticResource SecondaryButton}" Click="MessageSuccess_Click" Margin="0,0,8,8"/>
+              <Button Content="Warning" Style="{StaticResource SecondaryButton}" Click="MessageWarning_Click" Margin="0,0,8,8"/>
+              <Button Content="Error + details" Style="{StaticResource SecondaryButton}" Click="MessageError_Click" Margin="0,0,8,8"/>
+              <Button Content="Confirm" Style="{StaticResource PrimaryButton}" Click="MessageConfirm_Click" Margin="0,0,8,8"/>
+              <Button Content="Delete confirm" Style="{StaticResource DangerButton}" Click="MessageDelete_Click" Margin="0,0,8,8"/>
+              <Button Content="Retry / Cancel" Style="{StaticResource SecondaryButton}" Click="MessageRetry_Click" Margin="0,0,8,8"/>
+            </WrapPanel>
+            <TextBlock x:Name="MessageResult" Text="No dialog result yet" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Loading and busy states|LoadingIndicator LoadingOverlay">
+          <StackPanel>
+            <TextBlock Text="Loading and busy states" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Small inline progress, labeled loading, and delayed content overlay."
+                       Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,14"/>
+            <WrapPanel VerticalAlignment="Center">
+              <ui:ArcLoadingIndicator IndicatorSize="16" Message="Syncing" Margin="0,0,32,12"/>
+              <ui:ArcLoadingIndicator IndicatorSize="24" Message="Loading" Margin="0,0,32,12"/>
+              <ui:ArcLoadingIndicator IndicatorSize="32" Message="Refreshing" Margin="0,0,32,12"/>
+              <ui:ArcLoadingIndicator IndicatorSize="24" IsAnimated="False"
+                                      Message="Reduced motion" Margin="0,0,0,12"/>
+            </WrapPanel>
+            <ui:ArcLoadingOverlay x:Name="DemoLoadingOverlay" LoadingMessage="Refreshing data..."
+                                  MinHeight="120" Margin="0,4,0,12">
+              <Border Background="{DynamicResource SurfaceMutedBrush}"
+                      CornerRadius="{DynamicResource RadiusSmall}" Padding="16">
+                <StackPanel>
+                  <TextBlock Text="Demo content remains in place" FontWeight="SemiBold"
+                             Foreground="{DynamicResource PrimaryTextBrush}"/>
+                  <TextBlock Text="The busy layer dims and disables this region only."
+                             Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                  <Button Content="Content action" HorizontalAlignment="Left" Margin="0,12,0,0"
+                          Style="{StaticResource SecondaryButton}"/>
+                </StackPanel>
+              </Border>
+            </ui:ArcLoadingOverlay>
+            <Button x:Name="DemoLoadingButton" Content="Show busy overlay"
+                    Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"
+                    Click="ToggleLoading_Click"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Inline feedback|InfoBar">
+          <StackPanel>
+            <TextBlock Text="Inline feedback" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,12"/>
+            <ui:ArcInfoBar Severity="Information" Title="Sync is available" Message="You can continue working while files are synchronized." IsClosable="False" Margin="0,0,0,8"/>
+            <ui:ArcInfoBar Severity="Success" Title="Changes saved" Message="Your settings are up to date." IsClosable="False" Margin="0,0,0,8"/>
+            <ui:ArcInfoBar Severity="Warning" Title="Limited connectivity" Message="Some operations may take longer." IsClosable="False" Margin="0,0,0,8"/>
+            <ui:ArcInfoBar x:Name="DemoErrorBar" Severity="Error" Title="Connection failed" Message="Review your connection settings and try again."/>
+            <Button Content="Show error again" Click="OnShowError" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Toast notifications|Toast ToastHost">
+          <StackPanel>
+            <TextBlock Text="Toast notifications" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="In-app notifications stack without stealing focus. Hover or focus a toast to pause dismissal." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+            <WrapPanel>
+              <Button Content="Show success" Click="OnShowToast" Margin="0,0,8,8"/>
+              <Button Content="Persistent warning" Click="OnPersistentToast" Margin="0,0,8,8"/>
+              <Button Content="Clear all" Style="{StaticResource GhostButton}" Click="OnClearToasts" Margin="0,0,8,8"/>
+            </WrapPanel>
+            <Grid MinHeight="140" Background="{DynamicResource SurfaceMutedBrush}">
+              <TextBlock Text="Workspace preview" Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <ui:ArcToastHost x:Name="DemoToasts" Margin="12" MaxVisible="3"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Empty states|EmptyState">
+          <StackPanel>
+            <TextBlock Text="Empty states" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,12"/>
+            <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusMedium}">
+              <ui:ArcEmptyState x:Name="DemoEmpty" Title="No files yet" Description="Upload files to start building your workspace."
+                                Icon="{StaticResource IconFolder}" ActionContent="Add files" ActionCommand="{Binding AddFilesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+            </Border>
+            <ui:ArcEmptyState Title="No search results" Description="Try a different search term." Icon="{StaticResource IconSearch}" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Badges and tags|Badge Tag">
+          <StackPanel>
+            <TextBlock Text="Badges and tags" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,12"/>
+            <WrapPanel>
+              <ui:ArcBadge Content="12" Margin="0,0,8,8"/>
+              <ui:ArcBadge Content="New" Tone="Accent" Margin="0,0,8,8"/>
+              <ui:ArcBadge Content="Syncing" Tone="Information" Margin="0,0,8,8"/>
+              <ui:ArcBadge Content="Ready" Tone="Success" Margin="0,0,8,8"/>
+              <ui:ArcBadge Content="Pending" Tone="Warning" Margin="0,0,8,8"/>
+              <ui:ArcBadge Content="Failed" Tone="Error" Margin="0,0,8,8"/>
+            </WrapPanel>
+            <WrapPanel>
+              <ui:ArcTag Content="Documents" Tone="Accent" IsRemovable="True" RemoveLabel="Remove Documents filter" RemoveRequested="OnRemoveTag" Margin="0,0,8,8"/>
+              <ui:ArcTag Content="Images" IsRemovable="True" RemoveLabel="Remove Images filter" RemoveRequested="OnRemoveTag" Margin="0,0,8,8"/>
+              <ui:ArcTag Content="Read only" Margin="0,0,8,8"/>
+            </WrapPanel>
+            <TextBlock x:Name="TagResult" Text="Remove a filter to dismiss it." Style="{StaticResource ShowcaseCaption}"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Loading skeletons|Skeleton">
+          <StackPanel>
+            <TextBlock Text="Loading skeletons" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Subtle pulse respects Windows animation settings. Disable motion explicitly when needed." Style="{StaticResource ShowcaseDescription}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <ToggleButton x:Name="SkeletonMotion" Style="{StaticResource ArcSwitchStyle}" Content="Animate placeholders" IsChecked="True" Margin="0,0,0,12"/>
+            <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="{DynamicResource RadiusMedium}" Padding="16">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,12">
+                  <ui:ArcSkeleton DockPanel.Dock="Left" Shape="Circle" Height="44" Margin="0,0,12,0" IsAnimated="{Binding IsChecked, ElementName=SkeletonMotion}"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <ui:ArcSkeleton Width="128" HorizontalAlignment="Left" Height="14" IsAnimated="{Binding IsChecked, ElementName=SkeletonMotion}"/>
+                    <ui:ArcSkeleton Width="88" HorizontalAlignment="Left" Height="10" Margin="0,8,0,0" IsAnimated="{Binding IsChecked, ElementName=SkeletonMotion}"/>
+                  </StackPanel>
+                </DockPanel>
+                <ui:ArcSkeleton Height="12" IsAnimated="{Binding IsChecked, ElementName=SkeletonMotion}"/>
+                <ui:ArcSkeleton Height="12" Margin="0,8,24,0" IsAnimated="{Binding IsChecked, ElementName=SkeletonMotion}"/>
+                <ui:ArcSkeleton Width="160" HorizontalAlignment="Left" Height="12" Margin="0,8,0,0" IsAnimated="False"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+  </StackPanel>
+</UserControl>

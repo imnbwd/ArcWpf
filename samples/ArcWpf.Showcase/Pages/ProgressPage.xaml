@@ -1,0 +1,61 @@
+<UserControl x:Class="ArcWpf.Showcase.Pages.ProgressPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf"
+             xmlns:assist="clr-namespace:ArcWpf.Behaviors;assembly=ArcWpf">
+  <StackPanel>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Sliders and linked progress|Slider ProgressBar">
+          <StackPanel>
+            <TextBlock Text="Sliders and linked progress" Style="{StaticResource ShowcaseSectionTitle}"
+                       Margin="0,0,0,6"/>
+            <TextBlock Text="Use Tab, arrow keys and mouse dragging. Switch themes with the sidebar selector."
+                       Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,14"
+                       TextWrapping="Wrap"/>
+            <Grid Margin="0,0,0,12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0">
+                <TextBlock Text="Horizontal slider (bound progress)" Style="{StaticResource FieldLabelStyle}"/>
+                <Slider x:Name="DemoSlider" Value="42" Minimum="0" Maximum="100"
+                        TickFrequency="10" IsSnapToTickEnabled="True"
+                        TickPlacement="BottomRight" AutomationProperties.Name="Horizontal progress value"/>
+                <TextBlock Text="Indeterminate progress" Style="{StaticResource FieldLabelStyle}"
+                           Margin="0,10,0,6"/>
+                <ProgressBar IsIndeterminate="True"/>
+                <TextBlock Text="Disabled progress" Style="{StaticResource FieldLabelStyle}"
+                           Margin="0,12,0,6"/>
+                <ProgressBar Value="55" IsEnabled="False"/>
+              </StackPanel>
+              <Slider Grid.Column="2" Orientation="Vertical" Height="120" Width="32"
+                      Value="65" TickFrequency="25" TickPlacement="TopLeft" AutomationProperties.Name="Vertical slider value"
+                      Margin="12,0,0,0"/>
+            </Grid>
+            <GroupBox Header="Playback settings">
+              <StackPanel>
+                <TextBlock Text="Slider value controls the native ProgressBar value."
+                           Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,10"/>
+                <TextBlock Text="{Binding Value, ElementName=DemoSlider, StringFormat='Value: {0:0}%'}" Style="{StaticResource ShowcaseCaption}" Margin="0,0,0,6"/>
+                <ProgressBar Value="{Binding Value, ElementName=DemoSlider}"
+                             Minimum="{Binding Minimum, ElementName=DemoSlider}"
+                             Maximum="{Binding Maximum, ElementName=DemoSlider}"/>
+                <CheckBox Content="Keep playback active" IsChecked="True"
+                          Margin="0,12,0,0"/>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Unavailable options" IsEnabled="False" Margin="0,10,0,0">
+              <CheckBox Content="Administrative action"/>
+            </GroupBox>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Compact progress|ProgressBar compact">
+          <StackPanel>
+            <TextBlock Text="Compact progress" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="The opt-in compact progress style." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+            <ProgressBar Style="{StaticResource ThemedProgressBar}" Minimum="0" Maximum="100" Value="65" Height="6"/>
+          </StackPanel>
+        </Border>
+  </StackPanel>
+</UserControl>

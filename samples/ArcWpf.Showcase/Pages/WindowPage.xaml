@@ -1,0 +1,26 @@
+<UserControl x:Class="ArcWpf.Showcase.Pages.WindowPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf"
+             xmlns:assist="clr-namespace:ArcWpf.Behaviors;assembly=ArcWpf">
+  <StackPanel>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Window caption buttons|ArcWindow caption DPI chrome system menu">
+          <StackPanel>
+            <TextBlock Text="Window caption buttons" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Try different caption options in a separate preview window. The gallery's own window controls are unaffected."
+                       Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
+            <WrapPanel>
+              <CheckBox x:Name="PreviewMinimize" Content="Show minimize"
+                        IsChecked="True"
+                        Margin="0,0,24,8"/>
+              <CheckBox x:Name="PreviewMaximize" Content="Show maximize / restore"
+                        IsChecked="True"
+                        Margin="0,0,24,8"/>
+            </WrapPanel>
+            <Button Content="Open preview window" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,4,0,12" Click="OpenPreview_Click"/>
+            <TextBlock Text="These are display settings; Alt+Space and Windows window actions still follow ResizeMode."
+                       Style="{StaticResource ShowcaseCaption}"/>
+          </StackPanel>
+        </Border>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,136 @@
+<ui:ArcWindow x:Class="ArcWpf.Showcase.MainWindow"
+              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf"
+              Title="ArcWpf Showcase"
+              Icon="{StaticResource DemoLogo}"
+              TitleBarIcon="{StaticResource DemoLogo}"
+              Width="1160" Height="780" MinWidth="790" MinHeight="550"
+              WindowStartupLocation="CenterScreen"
+              Style="{StaticResource ArcWindowStyle}">
+  <Grid Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="232"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+    <Border Background="{DynamicResource SidebarBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0"
+            SnapsToDevicePixels="True">
+      <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="96"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Margin="16,16,16,8" KeyboardNavigation.TabIndex="0">
+          <TextBlock Text="Component gallery" Style="{StaticResource TextTitle}" AutomationProperties.HeadingLevel="Level2"/>
+          <TextBlock Text="Browse styles and live examples" Style="{StaticResource ShowcaseCaption}" Margin="0,4,0,0"/>
+          <ui:ArcSearchBox x:Name="ControlSearch" Placeholder="Find a control…" AutomationProperties.Name="Find a control"
+                           AutoSearch="True" SearchDelay="0:0:0.15" SearchSubmitted="ControlSearch_SearchSubmitted" Margin="0,12,0,0" ToolTip="Find a control (Ctrl+F)"/>
+          <TextBlock x:Name="SearchStatus" Style="{StaticResource ShowcaseCaption}" Margin="0,6,0,0"
+                     AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
+
+        </StackPanel>
+        <Border Grid.Row="2" Padding="12,8,12,12" KeyboardNavigation.TabIndex="2"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+          <StackPanel>
+            <Expander x:Name="AppearanceExpander" Header="Appearance" IsExpanded="False" AutomationProperties.Name="Appearance settings">
+              <ScrollViewer x:Name="AppearanceScroll" MaxHeight="180" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel Margin="0,4,0,4">
+            <TextBlock Text="Theme" Style="{StaticResource FieldLabelStyle}"/>
+            <ComboBox x:Name="ThemeSelector" AutomationProperties.Name="Appearance theme"
+                      SelectionChanged="ThemeSelector_SelectionChanged">
+              <ComboBoxItem Content="Light"/>
+              <ComboBoxItem Content="Dark"/>
+              <ComboBoxItem Content="System"/>
+              <ComboBoxItem Content="High contrast"/>
+            </ComboBox>
+            <TextBlock Text="Accent color" Style="{StaticResource FieldLabelStyle}" Margin="0,12,0,4"/>
+            <ComboBox x:Name="AccentSelector" AutomationProperties.Name="Accent color"
+                      SelectionChanged="AccentSelector_SelectionChanged" HorizontalContentAlignment="Stretch"/>
+            <StackPanel x:Name="CustomAccentPanel" Visibility="Collapsed" Margin="0,6,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="CustomAccentText" AutomationProperties.Name="Custom accent hexadecimal color"
+                         TextChanged="CustomAccentText_TextChanged"
+                         MaxLength="7" KeyDown="CustomAccentText_KeyDown"
+                         ToolTip="Enter #RRGGBB, for example #7C3AED"/>
+                <Button Grid.Column="1" Content="Apply" Margin="4,0,0,0" Style="{StaticResource GhostButton}"
+                        Click="ApplyCustomAccent_Click" AutomationProperties.Name="Apply custom accent color"/>
+              </Grid>
+              <TextBlock x:Name="AccentError" Foreground="{DynamicResource DangerTextBrush}" TextWrapping="Wrap"
+                         FontSize="{DynamicResource FontSizeSmall}" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Expander>
+            <DockPanel Margin="0,8,0,0">
+              <Border DockPanel.Dock="Left" Width="14" Height="14" CornerRadius="{DynamicResource RadiusFocus}" Margin="0,0,6,0"
+                      Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
+              <TextBlock x:Name="EffectiveAccentText" Style="{StaticResource ShowcaseCaption}"/>
+            </DockPanel>
+            <WrapPanel Margin="0,4,0,0">
+              <TextBlock x:Name="EffectiveThemeText" Style="{StaticResource ShowcaseCaption}" Margin="0,0,8,0"/>
+              <TextBlock x:Name="DpiText" Style="{StaticResource ShowcaseCaption}"/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <ListBox x:Name="CategoryList" Grid.Row="1" TabIndex="1" AutomationProperties.Name="Control categories"
+                 Style="{StaticResource ShowcaseNavigation}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 SelectionChanged="CategoryList_SelectionChanged">
+          <ListBox.GroupStyle>
+            <GroupStyle>
+              <GroupStyle.HeaderTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource ShowcaseGroupLabel}" AutomationProperties.HeadingLevel="Level2"/>
+                </DataTemplate>
+              </GroupStyle.HeaderTemplate>
+            </GroupStyle>
+          </ListBox.GroupStyle>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+              Background="{DynamicResource WindowBackgroundBrush}">
+        <StackPanel MaxWidth="1040" Margin="20,16,20,12">
+          <TextBlock x:Name="CategoryTitle" Style="{StaticResource TextHeadline}" FontSize="24"
+                     TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1"/>
+          <TextBlock x:Name="CategoryDescription" Style="{StaticResource ShowcaseDescription}" Margin="0,4,0,0"/>
+          <WrapPanel x:Name="PageActions" Margin="0,10,0,0" VerticalAlignment="Center">
+            <ComboBox x:Name="SectionSelector" Width="204" Margin="0,0,8,4"
+                      AutomationProperties.Name="Jump to section" SelectionChanged="SectionSelector_SelectionChanged"/>
+            <ToggleButton x:Name="ExampleToggle" Content="XAML example" Margin="0,0,8,4"
+                          Style="{StaticResource ArcToggleButtonStyle}" AutomationProperties.Name="Show XAML example"/>
+            <Button x:Name="ResetDemoButton" Content="Reset demo" Margin="0,0,0,4"
+                    Style="{StaticResource GhostButton}" Click="ResetDemo_Click"
+                    ToolTip="Restore this page's original demo values and scroll position"/>
+          </WrapPanel>
+          <Border x:Name="ExamplePanel" Style="{StaticResource ShowcaseCodePanel}" Margin="0,4,0,0"
+                  Visibility="{Binding IsChecked, ElementName=ExampleToggle, Converter={StaticResource ShowcaseBoolVisibility}}">
+            <StackPanel>
+              <DockPanel LastChildFill="True" Margin="0,0,0,4">
+                <Button x:Name="CopyExampleButton" Content="Copy XAML" Click="CopyExample_Click" DockPanel.Dock="Right"
+                        Style="{StaticResource GhostButton}" Margin="8,0,0,0"/>
+                <TextBlock x:Name="CopyStatus" VerticalAlignment="Center" Style="{StaticResource ShowcaseCaption}"
+                           AutomationProperties.LiveSetting="Polite" Text="Illustrative usage; supply your own bindings."/>
+              </DockPanel>
+              <TextBox x:Name="ExampleCode" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                       VerticalScrollBarVisibility="Auto" MaxHeight="100" FontFamily="Consolas" FontSize="{DynamicResource FontSizeSmall}"
+                       AutomationProperties.Name="XAML usage example"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Border>
+      <ContentControl x:Name="PageHost" Grid.Row="1" HorizontalContentAlignment="Stretch"
+                      VerticalContentAlignment="Stretch" IsTabStop="False"
+                      AutomationProperties.Name="Component examples"/>
+    </Grid>
+  </Grid>
+</ui:ArcWindow>

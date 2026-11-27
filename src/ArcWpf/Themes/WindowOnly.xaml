@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Window chrome + theme only. Does not replace input, grid or menu defaults. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/ArcWpf;component/Themes/Colors.Light.xaml"/>
+    <ResourceDictionary Source="/ArcWpf;component/Themes/Tokens.xaml"/>
+    <ResourceDictionary Source="/ArcWpf;component/Themes/Icons.xaml"/>
+    <ResourceDictionary Source="/ArcWpf;component/Styles/Typography.xaml"/>
+    <ResourceDictionary Source="/ArcWpf;component/Styles/Window.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

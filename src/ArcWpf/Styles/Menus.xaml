@@ -1,0 +1,285 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ArcWpf.Behaviors"
+                    xmlns:converters="clr-namespace:ArcWpf.Converters">
+  <!-- Local imports keep StaticResource resolution independent of the host's merged-dictionary order. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/ArcWpf;component/Themes/Icons.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+  <converters:StringToVisibilityConverter x:Key="StringVis"/>
+
+  <!-- MenuItem.Icon is supplied as a detached visual until WPF presents it.
+       Resolve its stroke from theme resources instead of searching for a parent Control. -->
+  <Style x:Key="ContextMenuIconStyle" TargetType="Path" BasedOn="{StaticResource IconGlyph}">
+    <Setter Property="Stroke" Value="{DynamicResource PrimaryTextBrush}"/>
+  </Style>
+
+  <Style x:Key="ContextMenuDangerIconStyle" TargetType="Path" BasedOn="{StaticResource ContextMenuIconStyle}">
+    <Setter Property="Stroke" Value="{DynamicResource DangerTextBrush}"/>
+  </Style>
+
+  <!-- Opt-in context/submenu template. Menu bars use their own role-aware style below. -->
+  <Style x:Key="ContextMenuItemStyle" TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Padding" Value="{DynamicResource MenuRowPadding}"/>
+    <Setter Property="MinHeight" Value="{DynamicResource ControlHeightCompact}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Row" Background="Transparent" CornerRadius="{DynamicResource RadiusSmall}" Padding="{TemplateBinding Padding}"
+                    MinHeight="{TemplateBinding MinHeight}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGlyph"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto" SharedSizeGroup="MenuGesture"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid x:Name="Glyph" Width="16" Margin="2,0,8,0" VerticalAlignment="Center">
+                  <Path x:Name="Check" Style="{StaticResource IconGlyph}" Data="{StaticResource IconCheck}"
+                        Width="14" Height="14" Visibility="Collapsed"/>
+                  <ContentPresenter x:Name="IconHost" ContentSource="Icon" Width="{DynamicResource GlyphSize}" Height="{DynamicResource GlyphSize}"/>
+                </Grid>
+                <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True"
+                                  VerticalAlignment="Center" HorizontalAlignment="Stretch">
+                  <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></ContentPresenter.Resources>
+                </ContentPresenter>
+                <TextBlock Grid.Column="2"
+                           Text="{TemplateBinding InputGestureText}"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           VerticalAlignment="Center"
+                           Margin="16,0,0,0"
+                           Visibility="{Binding InputGestureText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringVis}}"/>
+                <Path x:Name="Arrow" Grid.Column="3" Style="{StaticResource IconGlyph}"
+                      Data="{StaticResource IconChevronRight}" Width="{DynamicResource GlyphSizeSmall}" Height="{DynamicResource GlyphSizeSmall}"
+                      Margin="12,0,2,0" Visibility="Collapsed"/>
+              </Grid>
+            </Border>
+            <Popup x:Name="PART_Popup"
+                   Placement="Right"
+                   HorizontalOffset="-4"
+                   AllowsTransparency="True"
+                   Focusable="False"
+                   PopupAnimation="None"
+                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+              <Border Background="{DynamicResource SurfaceBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="{DynamicResource RadiusMedium}"
+                      Padding="{DynamicResource MenuPopupPadding}"
+                      Margin="8"
+                      MinWidth="168" MaxWidth="{DynamicResource PopupMaxWidth}"
+                      Grid.IsSharedSizeScope="True"
+                      SnapsToDevicePixels="True">
+                <Border.Effect>
+                  <DropShadowEffect BlurRadius="16" ShadowDepth="1" Direction="270" Opacity="0.16" Color="#1B2430"/>
+                </Border.Effect>
+                <ScrollViewer MaxHeight="{DynamicResource PopupMaxHeight}" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Role" Value="SubmenuHeader">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="Role" Value="TopLevelHeader">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="IconHost" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsCheckable" Value="False"/>
+                <Condition Property="Icon" Value="{x:Null}"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Glyph" Property="Visibility" Value="Hidden"/>
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsHighlighted" Value="True"/>
+                <Condition Property="IsEnabled" Value="True"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}"/>
+            </MultiTrigger>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsHighlighted, RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
+                <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
+                <Condition Binding="{Binding Path=(controls:MenuAssist.IsDanger), RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource DangerSubtleBrush}"/>
+            </MultiDataTrigger>
+            <DataTrigger Binding="{Binding Path=(controls:MenuAssist.IsDanger), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource DangerTextBrush}"/>
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="True">
+              <Setter Property="Cursor" Value="Hand"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Use explicitly on Separator instances inside a ContextMenu. Items are
+       logically owned by MenuItem/ContextMenu, not by the template Border;
+       scoped implicit styles inside Border.Resources do not reliably apply. -->
+  <Style x:Key="ContextMenuSeparatorStyle" TargetType="Separator">
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+    <!-- Align with menu labels (rather than the platform default icon gutter). -->
+    <Setter Property="Margin" Value="12,5,8,5"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Background="{TemplateBinding Background}" SnapsToDevicePixels="True"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ContextMenu">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="{DynamicResource MenuPopupPadding}"/>
+    <Setter Property="MinWidth" Value="180"/>
+    <Setter Property="MaxWidth" Value="{DynamicResource PopupMaxWidth}"/>
+    <Setter Property="HasDropShadow" Value="False"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="OverridesDefaultStyle" Value="True"/>
+    <Setter Property="Grid.IsSharedSizeScope" Value="True"/>
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <StackPanel KeyboardNavigation.DirectionalNavigation="Cycle"/>
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border x:Name="MenuSurface" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{DynamicResource RadiusMedium}"
+                  Padding="{TemplateBinding Padding}"
+                  Margin="4,4,12,14"
+                  SnapsToDevicePixels="True">
+            <Border.Effect>
+              <DropShadowEffect BlurRadius="16" ShadowDepth="1" Direction="270" Opacity="0.16" Color="#1B2430"/>
+            </Border.Effect>
+            <ScrollViewer MaxHeight="{DynamicResource PopupMaxHeight}" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Focusable="False">
+              <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Menu bar only: top-level items use a compact header and a downward popup.
+       Nested items reuse the existing context-menu row; do not style MenuItem globally. -->
+  <ControlTemplate x:Key="ArcMenuHeaderTemplate" TargetType="MenuItem">
+    <Grid SnapsToDevicePixels="True">
+      <Border x:Name="HeaderChrome" Background="{TemplateBinding Background}"
+              Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource RadiusSmall}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Grid x:Name="HeaderGlyph" Width="16" Margin="0,0,6,0">
+            <ContentPresenter x:Name="HeaderIcon" ContentSource="Icon"/>
+            <Path x:Name="HeaderCheck" Style="{StaticResource IconGlyph}" Data="{StaticResource IconCheck}" Visibility="Collapsed"/>
+          </Grid>
+          <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+      <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+             Focusable="False" PopupAnimation="None"
+             IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+        <Border x:Name="DropDownSurface" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                CornerRadius="{DynamicResource RadiusMedium}" Padding="{DynamicResource MenuPopupPadding}" MinWidth="168" MaxWidth="{DynamicResource PopupMaxWidth}"
+                Grid.IsSharedSizeScope="True" SnapsToDevicePixels="True">
+          <ScrollViewer MaxHeight="{DynamicResource PopupMaxHeight}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                        Focusable="False" CanContentScroll="False">
+            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"
+                            KeyboardNavigation.TabNavigation="Cycle"/>
+          </ScrollViewer>
+        </Border>
+      </Popup>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="Icon" Value="{x:Null}"/><Condition Property="IsCheckable" Value="False"/></MultiTrigger.Conditions>
+        <Setter TargetName="HeaderGlyph" Property="Visibility" Value="Collapsed"/>
+      </MultiTrigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="HeaderGlyph" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="HeaderCheck" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="HeaderIcon" Property="Visibility" Value="Collapsed"/>
+      </Trigger>
+      <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="HeaderChrome" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+      <Trigger Property="IsSubmenuOpen" Value="True"><Setter TargetName="HeaderChrome" Property="Background" Value="{DynamicResource SelectedBrush}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/></Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <Style x:Key="ArcMenuItemStyle" TargetType="MenuItem" BasedOn="{StaticResource ContextMenuItemStyle}">
+    <Style.Triggers>
+      <Trigger Property="Role" Value="TopLevelHeader">
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="Template" Value="{StaticResource ArcMenuHeaderTemplate}"/>
+      </Trigger>
+      <Trigger Property="Role" Value="TopLevelItem">
+        <Setter Property="Padding" Value="12,4"/>
+        <Setter Property="Template" Value="{StaticResource ArcMenuHeaderTemplate}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="ArcMenuStyle" TargetType="Menu">
+    <!-- Scope to the Menu and its logical descendants, including generated items.
+         ContextMenu and standalone MenuItem instances retain their existing behavior. -->
+    <Style.Resources>
+      <Style TargetType="MenuItem" BasedOn="{StaticResource ArcMenuItemStyle}"/>
+      <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator" BasedOn="{StaticResource ContextMenuSeparatorStyle}"/>
+    </Style.Resources>
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="Padding" Value="4,2"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Menu">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+            <ItemsPresenter/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="Menu" BasedOn="{StaticResource ArcMenuStyle}"/>
+  <Style x:Key="{x:Static ToolBar.MenuStyleKey}" TargetType="Menu" BasedOn="{StaticResource ArcMenuStyle}">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="0"/>
+  </Style>
+</ResourceDictionary>

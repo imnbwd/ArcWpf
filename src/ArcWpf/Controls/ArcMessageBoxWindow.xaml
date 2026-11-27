@@ -1,0 +1,123 @@
+<ui:ArcWindow x:Class="ArcWpf.Controls.ArcMessageBoxWindow"
+                 x:ClassModifier="internal"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="clr-namespace:ArcWpf.Controls"
+                 Title="Message"
+                 Width="500" MinWidth="420" MaxWidth="680"
+                 MinHeight="200" MaxHeight="620"
+                 SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False"
+                 Background="{DynamicResource SurfaceBrush}"
+                 Foreground="{DynamicResource PrimaryTextBrush}"
+                 AutomationProperties.Name="Message dialog">
+  <ui:ArcWindow.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Also works when the host selected the WindowOnly resource entry. -->
+        <ResourceDictionary Source="/ArcWpf;component/Styles/Buttons.xaml"/>
+        <ResourceDictionary Source="/ArcWpf;component/Themes/Icons.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <DataTemplate x:Key="ArcDialogActionTextTemplate">
+        <TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Center"/>
+      </DataTemplate>
+    </ResourceDictionary>
+  </ui:ArcWindow.Resources>
+
+  <Grid Margin="24,20,24,22">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Border x:Name="IconSurface"
+              Width="44" Height="44"
+              Margin="0,0,16,0"
+              CornerRadius="12"
+              VerticalAlignment="Top"
+              Background="{DynamicResource InfoSubtleBrush}">
+        <Path x:Name="IconGlyph"
+              Data="{StaticResource IconInfo}"
+              Stroke="{DynamicResource InfoTextBrush}"
+              Fill="Transparent"
+              Width="23" Height="23"
+              StrokeThickness="1.6"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round"
+              StrokeLineJoin="Round"
+              Stretch="Uniform"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              SnapsToDevicePixels="True"/>
+      </Border>
+      <TextBox x:Name="MessageText"
+               SelectionBrush="{DynamicResource EditorSelectionBrush}"
+               SelectionOpacity="{DynamicResource EditorSelectionOpacity}"
+               SelectionTextBrush="{DynamicResource EditorSelectionTextBrush}"
+               Grid.Column="1"
+               Style="{x:Null}"
+               IsReadOnly="True"
+               IsReadOnlyCaretVisible="False"
+               Background="Transparent"
+               Foreground="{DynamicResource PrimaryTextBrush}"
+               BorderThickness="0"
+               Padding="0"
+               MinHeight="42"
+               MaxHeight="255"
+               FontSize="14"
+               TextWrapping="Wrap"
+               VerticalScrollBarVisibility="Auto"
+               HorizontalScrollBarVisibility="Disabled"
+               VerticalContentAlignment="Center"
+               AutomationProperties.Name="Message"/>
+    </Grid>
+
+    <Border x:Name="DetailsHost" Margin="0,16,0,0"
+            CornerRadius="{DynamicResource RadiusSmall}"
+            Background="{DynamicResource SurfaceMutedBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1" Padding="12"
+            Visibility="Collapsed">
+      <TextBox x:Name="DetailsText"
+               SelectionBrush="{DynamicResource EditorSelectionBrush}"
+               SelectionOpacity="{DynamicResource EditorSelectionOpacity}"
+               SelectionTextBrush="{DynamicResource EditorSelectionTextBrush}"
+               Style="{x:Null}"
+               IsReadOnly="True"
+               IsReadOnlyCaretVisible="False"
+               Background="Transparent"
+               Foreground="{DynamicResource MutedTextBrush}"
+               BorderThickness="0"
+               Padding="0"
+               FontSize="12"
+               MaxHeight="150"
+               TextWrapping="Wrap"
+               VerticalScrollBarVisibility="Auto"
+               HorizontalScrollBarVisibility="Disabled"
+               AutomationProperties.Name="Details"/>
+    </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" Margin="0,20,0,0">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Button x:Name="DetailsToggle"
+              HorizontalAlignment="Left" Margin="0,0,0,8"
+              Style="{DynamicResource GhostButton}"
+              Visibility="Collapsed"
+              MinWidth="0" ContentTemplate="{StaticResource ArcDialogActionTextTemplate}"
+              Click="DetailsToggle_Click"/>
+      <WrapPanel x:Name="ActionsHost" Grid.Row="1" Orientation="Horizontal"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"/>
+    </Grid>
+  </Grid>
+</ui:ArcWindow>

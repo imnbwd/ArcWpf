@@ -1,0 +1,120 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:assist="clr-namespace:ArcWpf.Behaviors">
+  <!-- WPF ProgressBar calculates PART_Indicator's extent against PART_Track.
+       Never replace that native range calculation with a static fill width. -->
+  <ControlTemplate x:Key="ArcHorizontalProgressTemplate" TargetType="{x:Type ProgressBar}">
+    <Border x:Name="PART_Track" Background="{TemplateBinding Background}"
+            CornerRadius="3" ClipToBounds="True" SnapsToDevicePixels="True">
+      <Grid ClipToBounds="True">
+        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Width="0"
+                Background="{TemplateBinding Foreground}" CornerRadius="3"/>
+        <Border x:Name="IndeterminateBand" Visibility="Collapsed"
+                Background="{TemplateBinding Foreground}" CornerRadius="3"
+                RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform>
+            <ScaleTransform ScaleX="0.28"/>
+          </Border.RenderTransform>
+        </Border>
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsIndeterminate" Value="True">
+        <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="IndeterminateBand" Property="Visibility" Value="Visible"/>
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsIndeterminate" Value="True"/>
+          <Condition Property="assist:MotionPreference.IsAllowed" Value="True"/>
+        </MultiTrigger.Conditions>
+        <MultiTrigger.EnterActions>
+          <!-- Animating the transform origin makes the movement proportional to
+               the live width, including after resizing; no hard-coded pixels. -->
+          <BeginStoryboard x:Name="ArcHorizontalProgressMotion">
+            <Storyboard>
+              <PointAnimation Storyboard.TargetName="IndeterminateBand"
+                              Storyboard.TargetProperty="RenderTransformOrigin"
+                              From="-0.5,0.5" To="1.5,0.5" Duration="0:0:1.55"
+                              RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </MultiTrigger.EnterActions>
+        <MultiTrigger.ExitActions>
+          <RemoveStoryboard BeginStoryboardName="ArcHorizontalProgressMotion"/>
+        </MultiTrigger.ExitActions>
+      </MultiTrigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="PART_Track" Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <ControlTemplate x:Key="ArcVerticalProgressTemplate" TargetType="{x:Type ProgressBar}">
+    <Border x:Name="PART_Track" Background="{TemplateBinding Background}"
+            CornerRadius="3" ClipToBounds="True" SnapsToDevicePixels="True">
+      <Grid ClipToBounds="True">
+        <Border x:Name="PART_Indicator" VerticalAlignment="Bottom" Height="0"
+                Background="{TemplateBinding Foreground}" CornerRadius="3"/>
+        <Border x:Name="IndeterminateBand" Visibility="Collapsed"
+                Background="{TemplateBinding Foreground}" CornerRadius="3"
+                RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform>
+            <ScaleTransform ScaleY="0.28"/>
+          </Border.RenderTransform>
+        </Border>
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsIndeterminate" Value="True">
+        <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="IndeterminateBand" Property="Visibility" Value="Visible"/>
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsIndeterminate" Value="True"/>
+          <Condition Property="assist:MotionPreference.IsAllowed" Value="True"/>
+        </MultiTrigger.Conditions>
+        <MultiTrigger.EnterActions>
+          <BeginStoryboard x:Name="ArcVerticalProgressMotion">
+            <Storyboard>
+              <PointAnimation Storyboard.TargetName="IndeterminateBand"
+                              Storyboard.TargetProperty="RenderTransformOrigin"
+                              From="0.5,1.5" To="0.5,-0.5" Duration="0:0:1.55"
+                              RepeatBehavior="Forever"/>
+            </Storyboard>
+          </BeginStoryboard>
+        </MultiTrigger.EnterActions>
+        <MultiTrigger.ExitActions>
+          <RemoveStoryboard BeginStoryboardName="ArcVerticalProgressMotion"/>
+        </MultiTrigger.ExitActions>
+      </MultiTrigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="PART_Track" Property="Opacity" Value="0.45"/>
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <Style x:Key="ArcProgressBarStyle" TargetType="{x:Type ProgressBar}">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="assist:MotionPreference.Observe" Value="True"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Height" Value="6"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="Template" Value="{StaticResource ArcHorizontalProgressTemplate}"/>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="Width" Value="6"/>
+        <Setter Property="Height" Value="Auto"/>
+        <Setter Property="Template" Value="{StaticResource ArcVerticalProgressTemplate}"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="{x:Type ProgressBar}" BasedOn="{StaticResource ArcProgressBarStyle}"/>
+  <!-- Backward-compatible name used by Showcase and existing ArcWpf consumers. -->
+  <Style x:Key="ThemedProgressBar" TargetType="{x:Type ProgressBar}"
+         BasedOn="{StaticResource ArcProgressBarStyle}"/>
+</ResourceDictionary>

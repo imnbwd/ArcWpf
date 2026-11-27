@@ -1,0 +1,128 @@
+<UserControl x:Class="ArcWpf.Showcase.Pages.NavigationPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:ArcWpf.Controls;assembly=ArcWpf"
+             xmlns:assist="clr-namespace:ArcWpf.Behaviors;assembly=ArcWpf">
+  <StackPanel>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Tabs and navigation|TabControl TabItem">
+          <StackPanel>
+            <TextBlock Text="Tabs and navigation" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Underline selection, keyboard focus, compact density, and a scrollable tab strip."
+                       Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,14"/>
+            <TabControl Height="142" Margin="0,0,0,14" AutomationProperties.Name="Standard tabs">
+              <TabItem Header="Overview">
+                <StackPanel Margin="8,16,8,4">
+                  <TextBlock Text="Overview" Style="{StaticResource TextTitle}"/>
+                  <TextBlock Text="Selected tabs have a connected accent underline."
+                             Style="{StaticResource ShowcaseDescription}" Margin="0,8,0,0"/>
+                </StackPanel>
+              </TabItem>
+              <TabItem Header="Activity">
+                <TextBlock Text="Activity content" Margin="8,16"/>
+              </TabItem>
+              <TabItem Header="Preferences">
+                <TextBlock Text="Preferences content" Margin="8,16"/>
+              </TabItem>
+              <TabItem Header="Unavailable" IsEnabled="False"/>
+            </TabControl>
+            <TextBlock Text="Compact tabs · scroll when narrow" Style="{StaticResource FieldLabelStyle}"/>
+            <TabControl Style="{StaticResource CompactTabControlStyle}" Height="118" MaxWidth="440" AutomationProperties.Name="Compact tabs"
+                        HorizontalAlignment="Left" Margin="0,0,0,4">
+              <TabItem Header="General" Style="{StaticResource CompactTabItemStyle}">
+                <TextBlock Text="General settings" Margin="8,12"/>
+              </TabItem>
+              <TabItem Header="Appearance" Style="{StaticResource CompactTabItemStyle}">
+                <TextBlock Text="Appearance settings" Margin="8,12"/>
+              </TabItem>
+              <TabItem Header="Transfers" Style="{StaticResource CompactTabItemStyle}">
+                <TextBlock Text="Transfer settings" Margin="8,12"/>
+              </TabItem>
+              <TabItem Header="Shortcuts" Style="{StaticResource CompactTabItemStyle}">
+                <TextBlock Text="Keyboard shortcuts" Margin="8,12"/>
+              </TabItem>
+              <TabItem Header="About" Style="{StaticResource CompactTabItemStyle}">
+                <TextBlock Text="About this application" Margin="8,12"/>
+              </TabItem>
+              <TabItem Header="Advanced options" Style="{StaticResource CompactTabItemStyle}">
+                <TextBlock Text="Advanced settings" Margin="8,12"/>
+              </TabItem>
+            </TabControl>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Expanders and disclosure|Expander">
+          <StackPanel>
+            <TextBlock Text="Expanders and disclosure" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Native headers, keyboard focus, nested content, and disabled states."
+                       Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,14"/>
+            <Expander Header="Connection details" Margin="0,0,0,8" IsExpanded="True">
+              <StackPanel>
+                <TextBlock Text="Host and connection settings" Style="{StaticResource ShowcaseDescription}"
+                           Margin="0,0,0,8"/>
+                <TextBox assist:InputAssist.Placeholder="Endpoint URL"/>
+              </StackPanel>
+            </Expander>
+            <Expander Header="Advanced options" Margin="0,0,0,8">
+              <CheckBox Content="Enable verbose logging"/>
+            </Expander>
+            <Expander Header="Unavailable section" IsEnabled="False">
+              <TextBlock Text="This section is disabled."/>
+            </Expander>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="GroupBox|GroupBox">
+          <StackPanel>
+            <TextBlock Text="GroupBox" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,12"/>
+            <GroupBox Header="Connection settings" Margin="0,0,0,10">
+              <StackPanel>
+                <CheckBox Content="Reconnect automatically" IsChecked="True"/>
+                <CheckBox Content="Keep connection alive" Margin="0,8,0,0"/>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Unavailable options" IsEnabled="False">
+              <CheckBox Content="Administrative action"/>
+            </GroupBox>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Breadcrumb navigation|BreadcrumbBar BreadcrumbItem">
+          <StackPanel>
+            <TextBlock Text="Breadcrumb navigation" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="The last location is not clickable. A narrow path exposes only hidden ancestors in the overflow menu." Style="{StaticResource ShowcaseDescription}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <ui:ArcBreadcrumbBar ItemInvoked="OnBreadcrumbInvoked">
+              <ui:ArcBreadcrumbItem Content="Workspace"/>
+              <ui:ArcBreadcrumbItem Content="Documents"/>
+              <ui:ArcBreadcrumbItem Content="Reports"/>
+              <ui:ArcBreadcrumbItem Content="2026"/>
+            </ui:ArcBreadcrumbBar>
+            <Border Width="230" HorizontalAlignment="Left" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}" Margin="0,12,0,0" Padding="4">
+              <ui:ArcBreadcrumbBar ItemInvoked="OnBreadcrumbInvoked">
+                <ui:ArcBreadcrumbItem Content="Workspace"/>
+                <ui:ArcBreadcrumbItem Content="Projects"/>
+                <ui:ArcBreadcrumbItem Content="Quarterly reports"/>
+                <ui:ArcBreadcrumbItem Content="November"/>
+              </ui:ArcBreadcrumbBar>
+            </Border>
+            <TextBlock x:Name="BreadcrumbResult" Text="Choose an ancestor" Style="{StaticResource ShowcaseCaption}" Margin="0,8,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ShowcaseCard}" Tag="Collapsible navigation pane|NavigationView NavigationItem">
+          <StackPanel>
+            <TextBlock Text="Collapsible navigation pane" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
+            <TextBlock Text="Selection remains intact when the pane collapses. The host owns the selected view." Style="{StaticResource ShowcaseDescription}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}">
+              <DockPanel Height="220">
+                <ui:ArcNavigationView x:Name="DemoNavigation" DockPanel.Dock="Left" OpenPaneWidth="180" SelectedIndex="0" AutomationProperties.Name="Workspace navigation">
+                  <ui:ArcNavigationItem Content="Workspace" Icon="{StaticResource IconSidebar}"/>
+                  <ui:ArcNavigationItem Content="Files" Icon="{StaticResource IconFolder}"/>
+                  <ui:ArcNavigationItem Content="Recent" Icon="{StaticResource IconClock}"/>
+                  <ui:ArcNavigationItem Content="Settings" Icon="{StaticResource IconSettings}"/>
+                </ui:ArcNavigationView>
+                <StackPanel Margin="16" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SelectedItem.Content, ElementName=DemoNavigation}" Style="{StaticResource TextTitle}"/>
+                  <TextBlock Text="Selected view content" Style="{StaticResource ShowcaseDescription}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+  </StackPanel>
+</UserControl>

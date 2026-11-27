@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/ArcWpf/ArcWpf.csproj" />
+  <Project Path="samples/ArcWpf.Showcase/ArcWpf.Showcase.csproj" />
+  <Project Path="tests/ArcWpf.Tests/ArcWpf.Tests.csproj" />
+</Solution>

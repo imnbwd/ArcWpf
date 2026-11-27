@@ -1,0 +1,96 @@
+<Application x:Class="ArcWpf.Showcase.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:assist="clr-namespace:ArcWpf.Behaviors;assembly=ArcWpf"
+             StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/ArcWpf;component/Themes/Theme.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <!-- Showcase-only composition styles; the public ArcWpf styles are unchanged. -->
+      <BooleanToVisibilityConverter x:Key="ShowcaseBoolVisibility"/>
+      <Style x:Key="ShowcaseCard" TargetType="Border" BasedOn="{StaticResource SurfaceCard}">
+        <Setter Property="Margin" Value="0,0,0,16"/>
+      </Style>
+      <Style x:Key="ShowcaseSectionTitle" TargetType="TextBlock" BasedOn="{StaticResource TextTitle}">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
+      </Style>
+      <Style x:Key="ShowcaseCodePanel" TargetType="Border" BasedOn="{StaticResource SurfaceCard}">
+        <Setter Property="Padding" Value="8"/>
+      </Style>
+      <Style x:Key="ShowcaseDescription" TargetType="TextBlock" BasedOn="{StaticResource TextMuted}">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+      </Style>
+      <Style x:Key="ShowcaseCaption" TargetType="TextBlock" BasedOn="{StaticResource TextCaption}">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+      </Style>
+      <Style x:Key="ShowcaseGroupLabel" TargetType="TextBlock" BasedOn="{StaticResource ShowcaseCaption}">
+        <Setter Property="Margin" Value="8,12,8,4"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+      </Style>
+      <Style x:Key="ShowcaseNavItem" TargetType="ListBoxItem" BasedOn="{StaticResource ThemedListBoxItem}">
+        <Setter Property="MinHeight" Value="{DynamicResource ControlHeightCompact}"/>
+        <Setter Property="Padding" Value="10,5"/>
+        <Setter Property="Margin" Value="0,0,0,2"/>
+        <!-- Gallery navigation is persistent, unlike transient file selection. -->
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ListBoxItem">
+              <Grid SnapsToDevicePixels="True" Background="Transparent">
+                <Border x:Name="Row" Background="Transparent" CornerRadius="{DynamicResource RadiusSmall}"/>
+                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                <Border x:Name="Mark" Background="{DynamicResource AccentTextBrush}" Width="{DynamicResource SelectionIndicatorWidth}"
+                        Height="{DynamicResource SelectionIndicatorHeight}" CornerRadius="{DynamicResource RadiusIndicator}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
+                <Border x:Name="FocusRing" BorderThickness="1" BorderBrush="{DynamicResource FocusBorderBrush}"
+                        CornerRadius="{DynamicResource RadiusSmall}" Visibility="Collapsed" IsHitTestVisible="False"/>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter TargetName="Row" Property="Background" Value="{DynamicResource SelectedBrush}"/>
+                  <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                </Trigger>
+                <Trigger Property="assist:FocusCue.Visible" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="ShowcaseNavigation" TargetType="ListBox" BasedOn="{StaticResource ThemedListBox}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="8,0"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ShowcaseNavItem}"/>
+        <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+      </Style>
+      <Style x:Key="ShowcaseSwatch" TargetType="ContentControl">
+        <Setter Property="Width" Value="148"/>
+        <Setter Property="Margin" Value="0,0,12,12"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ContentControl">
+              <StackPanel>
+                <Border Height="30" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1" CornerRadius="{DynamicResource RadiusSmall}"/>
+                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                           Foreground="{DynamicResource PrimaryTextBrush}" FontSize="{DynamicResource FontSizeSmall}"
+                           TextWrapping="Wrap" Margin="0,5,0,0"/>
+                <TextBlock Text="{Binding Background.Color, RelativeSource={RelativeSource TemplatedParent}}"
+                           Style="{StaticResource ShowcaseCaption}" FontFamily="Consolas" Margin="0,2,0,0"/>
+              </StackPanel>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <BitmapImage x:Key="DemoLogo" UriSource="pack://application:,,,/ArcWpf.Showcase;component/Assets/icon.png"/>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

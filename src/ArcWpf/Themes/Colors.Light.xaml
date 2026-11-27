@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Light surfaces follow a cool gray stack so cards separate from the window without heavy shadow. -->
+  <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#F4F6F8"/>
+  <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#EEF2F6"/>
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#F7F9FB"/>
+  <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="OverlayBrush" Color="#801B2430"/>
+  <!-- Calm, opaque-enough loading scrim; unlike the modal backdrop, it preserves context. -->
+  <SolidColorBrush x:Key="LoadingBackdropBrush" Color="#EBFFFFFF"/>
+
+  <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1B2430"/>
+  <SolidColorBrush x:Key="EditorSelectionTextBrush" Color="#1B2430"/>
+  <SolidColorBrush x:Key="DisabledTextBrush" Color="#697985"/>
+  <SolidColorBrush x:Key="MutedTextBrush" Color="#5C6B7A"/>
+  <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="OnDangerBrush" Color="#FFFFFF"/>
+
+  <SolidColorBrush x:Key="BorderBrush" Color="#D5DDE5"/>
+  <SolidColorBrush x:Key="BorderStrongBrush" Color="#9AA8B5"/>
+  <SolidColorBrush x:Key="InputBorderBrush" Color="#838F99"/>
+  <SolidColorBrush x:Key="InputHoverBorderBrush" Color="#697985"/>
+  <SolidColorBrush x:Key="FocusBorderBrush" Color="#2F5FBF"/>
+
+  <!-- Accent fill is dark enough for white label text (about 6:1). -->
+  <SolidColorBrush x:Key="AccentBrush" Color="#2F5FBF"/>
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#274F9E"/>
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#1E4084"/>
+  <SolidColorBrush x:Key="AccentTextBrush" Color="#2459B6"/>
+  <SolidColorBrush x:Key="SubtleAccentBrush" Color="#E8F1FA"/>
+  <!-- File marquee: 15% accent fill; selection border remains fully opaque. -->
+  <SolidColorBrush x:Key="HoverBrush" Color="#F0F4F8"/>
+  <SolidColorBrush x:Key="SelectedBrush" Color="#E8F1FA"/>
+  <!-- Subdued, neutral selected state when the containing selector is inactive. -->
+  <SolidColorBrush x:Key="InactiveSelectedBrush" Color="#E3E9EF"/>
+  <!-- Editor-only selection: 60% opacity keeps dark selected text readable (unlike pale list selection). -->
+  <SolidColorBrush x:Key="EditorSelectionBrush" Color="#2F5FBF"/>
+  <SolidColorBrush x:Key="PressedOverlayBrush" Color="#14000000"/>
+
+  <SolidColorBrush x:Key="DangerBrush" Color="#B42318"/>
+  <SolidColorBrush x:Key="DangerHoverBrush" Color="#8F1C13"/>
+  <SolidColorBrush x:Key="DangerTextBrush" Color="#B42318"/>
+  <SolidColorBrush x:Key="DangerSubtleBrush" Color="#FDF4F3"/>
+  <SolidColorBrush x:Key="SuccessTextBrush" Color="#0F7A3A"/>
+  <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#F3FAF5"/>
+  <SolidColorBrush x:Key="WarningTextBrush" Color="#8A5A00"/>
+  <SolidColorBrush x:Key="WarningSubtleBrush" Color="#FFF8EB"/>
+  <SolidColorBrush x:Key="InfoTextBrush" Color="#2459B6"/>
+  <SolidColorBrush x:Key="InfoSubtleBrush" Color="#E8F1FA"/>
+
+
+  <SolidColorBrush x:Key="ScrollThumbBrush" Color="#6E7C8C"/>
+  <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#556575"/>
+</ResourceDictionary>
