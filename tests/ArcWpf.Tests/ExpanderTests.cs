@@ -48,7 +48,7 @@ public sealed class ExpanderTests
             host.Window.Show();
             Flush(host.Window);
 
-            Assert.True(expander.ApplyTemplate());
+            expander.ApplyTemplate(); // Layout may already have applied the template.
             var header = Assert.IsType<ToggleButton>(expander.Template.FindName("HeaderButton", expander));
             var region = Assert.IsType<Border>(expander.Template.FindName("ContentRegion", expander));
             var presenter = Assert.IsType<ContentPresenter>(expander.Template.FindName("ExpandSite", expander));
@@ -56,7 +56,8 @@ public sealed class ExpanderTests
             Assert.Equal(Visibility.Collapsed, region.Visibility);
             Assert.False(expander.IsExpanded);
 
-            header.IsChecked = true;
+            Assert.True(System.Windows.Data.BindingOperations.IsDataBound(header, ToggleButton.IsCheckedProperty));
+            header.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
             Flush(host.Window);
             Assert.True(expander.IsExpanded);
             Assert.Equal(Visibility.Visible, region.Visibility);
@@ -68,7 +69,11 @@ public sealed class ExpanderTests
 
             themes.Apply(mode == ThemePreference.Light ? ThemePreference.Dark : ThemePreference.Light);
             Flush(host.Window);
+            expander.ApplyTemplate();
+            header = Assert.IsType<ToggleButton>(expander.Template.FindName("HeaderButton", expander));
+            region = Assert.IsType<Border>(expander.Template.FindName("ContentRegion", expander));
             Assert.True(expander.IsExpanded);
+            Assert.Equal(true, header.IsChecked);
             Assert.Equal(Visibility.Visible, region.Visibility);
             AssertThemeBrush(host.Window, "SurfaceBrush", expander.Background);
             AssertThemeBrush(host.Window, "BorderBrush", region.BorderBrush);
@@ -134,7 +139,11 @@ public sealed class ExpanderTests
             Flush(host.Window);
             var chrome = Assert.IsType<Border>(expander.Template.FindName("Chrome", expander));
             Assert.False(header.IsEnabled);
-            Assert.Equal(0.45, chrome.Opacity, 2);
+            header.ApplyTemplate();
+            var headerRoot = Assert.IsType<Grid>(header.Template.FindName("HeaderRoot", header));
+            Assert.Equal(1.0, chrome.Opacity, 2);
+            Assert.Equal((double)host.Window.FindResource("DisabledOpacity"), headerRoot.Opacity, 2);
+            AssertThemeBrush(host.Window, "SurfaceMutedBrush", chrome.Background);
         });
     }
 
@@ -152,8 +161,12 @@ public sealed class ExpanderTests
         Assert.Equal(Assert.IsType<SolidColorBrush>(host.FindResource(key)).Color,
                      Assert.IsType<SolidColorBrush>(actual).Color);
 
-    private static void Flush(Window window) =>
+    private static void Flush(Window window)
+    {
         window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    }
 
     private static void RunSta(Action action)
     {

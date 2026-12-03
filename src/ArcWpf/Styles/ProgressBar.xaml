@@ -53,14 +53,17 @@
   <ControlTemplate x:Key="ArcVerticalProgressTemplate" TargetType="{x:Type ProgressBar}">
     <Border x:Name="PART_Track" Background="{TemplateBinding Background}"
             CornerRadius="3" ClipToBounds="True" SnapsToDevicePixels="True">
+      <!-- Native ProgressBar computes indicator.Width even when vertical.
+           Rotate the local horizontal coordinate space, not the range calculation. -->
+      <Border.LayoutTransform><RotateTransform Angle="-90"/></Border.LayoutTransform>
       <Grid ClipToBounds="True">
-        <Border x:Name="PART_Indicator" VerticalAlignment="Bottom" Height="0"
+        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Width="0"
                 Background="{TemplateBinding Foreground}" CornerRadius="3"/>
         <Border x:Name="IndeterminateBand" Visibility="Collapsed"
                 Background="{TemplateBinding Foreground}" CornerRadius="3"
                 RenderTransformOrigin="0.5,0.5">
           <Border.RenderTransform>
-            <ScaleTransform ScaleY="0.28"/>
+            <ScaleTransform ScaleX="0.28"/>
           </Border.RenderTransform>
         </Border>
       </Grid>
@@ -80,7 +83,7 @@
             <Storyboard>
               <PointAnimation Storyboard.TargetName="IndeterminateBand"
                               Storyboard.TargetProperty="RenderTransformOrigin"
-                              From="0.5,1.5" To="0.5,-0.5" Duration="0:0:1.55"
+                              From="-0.5,0.5" To="1.5,0.5" Duration="0:0:1.55"
                               RepeatBehavior="Forever"/>
             </Storyboard>
           </BeginStoryboard>

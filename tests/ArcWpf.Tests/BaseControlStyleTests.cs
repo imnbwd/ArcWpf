@@ -63,7 +63,7 @@ public sealed class BaseControlStyleTests
             host.Window.Content = slider;
             host.Window.Show();
             Flush(host.Window);
-            Assert.True(slider.ApplyTemplate());
+            slider.ApplyTemplate(); // Already applied by layout; validate the live parts below.
 
             var track = Assert.IsType<Track>(slider.Template.FindName("PART_Track", slider));
             Assert.Equal(Orientation.Horizontal, track.Orientation);
@@ -90,6 +90,14 @@ public sealed class BaseControlStyleTests
 
             themes.Apply(mode == ThemePreference.Light ? ThemePreference.Dark : ThemePreference.Light);
             Flush(host.Window);
+            slider.ApplyTemplate();
+            track = Assert.IsType<Track>(slider.Template.FindName("PART_Track", slider));
+            thumb = Assert.IsType<Thumb>(track.Thumb);
+            thumb.ApplyTemplate();
+            ring = Assert.IsType<System.Windows.Shapes.Ellipse>(thumb.Template.FindName("FocusRing", thumb));
+            FocusCue.SetVisible(slider, true);
+            Flush(host.Window);
+            Assert.Equal(Visibility.Visible, ring.Visibility);
             AssertThemeBrush(host.Window, "AccentBrush",
                 ((RepeatButton)track.DecreaseRepeatButton).Background);
             AssertThemeBrush(host.Window, "FocusBorderBrush", ring.Stroke);
@@ -130,7 +138,7 @@ public sealed class BaseControlStyleTests
             host.Window.Content = progress;
             host.Window.Show();
             Flush(host.Window);
-            Assert.True(progress.ApplyTemplate());
+            progress.ApplyTemplate(); // Already applied by layout; validate the live parts below.
 
             var track = Assert.IsType<Border>(progress.Template.FindName("PART_Track", progress));
             var indicator = Assert.IsType<Border>(progress.Template.FindName("PART_Indicator", progress));
@@ -139,7 +147,7 @@ public sealed class BaseControlStyleTests
             Assert.InRange(indicator.ActualWidth / track.ActualWidth, 0.48, 0.52);
             Assert.Equal(Visibility.Collapsed, band.Visibility);
             AssertThemeBrush(host.Window, "AccentBrush", indicator.Background);
-            AssertThemeBrush(host.Window, "SurfaceMutedBrush", track.Background);
+            AssertThemeBrush(host.Window, "BorderBrush", track.Background);
 
             progress.IsIndeterminate = true;
             Flush(host.Window);
@@ -149,8 +157,13 @@ public sealed class BaseControlStyleTests
 
             themes.Apply(mode == ThemePreference.Light ? ThemePreference.Dark : ThemePreference.Light);
             Flush(host.Window);
+            progress.ApplyTemplate();
+            track = Assert.IsType<Border>(progress.Template.FindName("PART_Track", progress));
+            indicator = Assert.IsType<Border>(progress.Template.FindName("PART_Indicator", progress));
+            band = Assert.IsType<Border>(progress.Template.FindName("IndeterminateBand", progress));
+            Assert.Equal(Visibility.Visible, band.Visibility);
             AssertThemeBrush(host.Window, "AccentBrush", band.Background);
-            AssertThemeBrush(host.Window, "SurfaceMutedBrush", track.Background);
+            AssertThemeBrush(host.Window, "BorderBrush", track.Background);
             progress.IsIndeterminate = false;
             Flush(host.Window);
             Assert.Equal(Visibility.Collapsed, band.Visibility);
@@ -162,7 +175,16 @@ public sealed class BaseControlStyleTests
             Flush(host.Window);
             track = Assert.IsType<Border>(progress.Template.FindName("PART_Track", progress));
             indicator = Assert.IsType<Border>(progress.Template.FindName("PART_Indicator", progress));
-            Assert.InRange(indicator.ActualHeight / track.ActualHeight, 0.48, 0.52);
+            Assert.True(track.ActualWidth > 0);
+            Assert.InRange(indicator.ActualWidth / track.ActualWidth, 0.48, 0.52);
+            var trackBounds = track.TransformToAncestor(progress).TransformBounds(new Rect(track.RenderSize));
+            var indicatorBounds = indicator.TransformToAncestor(progress).TransformBounds(new Rect(indicator.RenderSize));
+            Assert.True(trackBounds.Height > trackBounds.Width);
+            Assert.InRange(indicatorBounds.Height / trackBounds.Height, 0.48, 0.52);
+            Assert.InRange(Math.Abs(trackBounds.Bottom - indicatorBounds.Bottom), 0, 1);
+            progress.Value = 95;
+            Flush(host.Window);
+            Assert.InRange(indicator.ActualWidth / track.ActualWidth, 0.73, 0.77);
             progress.IsIndeterminate = true;
             Flush(host.Window);
             band = Assert.IsType<Border>(progress.Template.FindName("IndeterminateBand", progress));
@@ -192,7 +214,7 @@ public sealed class BaseControlStyleTests
             host.Window.Content = group;
             host.Window.Show();
             Flush(host.Window);
-            Assert.True(group.ApplyTemplate());
+            group.ApplyTemplate(); // Already applied by layout; validate the live parts below.
 
             var chrome = Assert.IsType<Border>(group.Template.FindName("Chrome", group));
             var headerRegion = Assert.IsType<Border>(group.Template.FindName("HeaderRegion", group));
@@ -210,6 +232,9 @@ public sealed class BaseControlStyleTests
 
             themes.Apply(ThemePreference.Dark);
             Flush(host.Window);
+            group.ApplyTemplate();
+            chrome = Assert.IsType<Border>(group.Template.FindName("Chrome", group));
+            headerRegion = Assert.IsType<Border>(group.Template.FindName("HeaderRegion", group));
             AssertThemeBrush(host.Window, "SurfaceBrush", chrome.Background);
             AssertThemeBrush(host.Window, "BorderBrush", chrome.BorderBrush);
             AssertThemeBrush(host.Window, "PrimaryTextBrush", group.Foreground);

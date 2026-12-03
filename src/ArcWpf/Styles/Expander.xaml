@@ -75,7 +75,7 @@
               <MultiDataTrigger.Conditions>
                 <Condition Binding="{Binding ExpandDirection, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                            Value="Up"/>
-                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"
+                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
                            Value="True"/>
               </MultiDataTrigger.Conditions>
               <Setter TargetName="Chevron" Property="RenderTransform"
@@ -90,7 +90,7 @@
               <MultiDataTrigger.Conditions>
                 <Condition Binding="{Binding ExpandDirection, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                            Value="Left"/>
-                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"
+                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
                            Value="True"/>
               </MultiDataTrigger.Conditions>
               <Setter TargetName="Chevron" Property="RenderTransform"
@@ -105,7 +105,7 @@
               <MultiDataTrigger.Conditions>
                 <Condition Binding="{Binding ExpandDirection, RelativeSource={RelativeSource AncestorType={x:Type Expander}}}"
                            Value="Right"/>
-                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}"
+                <Condition Binding="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
                            Value="True"/>
               </MultiDataTrigger.Conditions>
               <Setter TargetName="Chevron" Property="RenderTransform"
