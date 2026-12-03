@@ -69,16 +69,21 @@
         </MultiTrigger.Conditions>
         <Setter Property="Background" Value="{DynamicResource InactiveSelectedBrush}"/>
       </MultiTrigger>
-
+      <!-- Full row selection is painted once by the row. Cell-only selection
+           keeps its own background, including CellOrRowHeader mode. -->
+      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type DataGridRow}}}" Value="True">
+        <Setter Property="Background" Value="Transparent"/>
+      </DataTrigger>
     </Style.Triggers>
   </Style>
 
   <Style TargetType="DataGridRow">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-    <Setter Property="MinHeight" Value="{DynamicResource ListRowHeight}"/>
+    <!-- The DataGrid owns fixed row height. Do not reserve a separate
+         minimum or a selection stripe that offsets native horizontal rules. -->
     <Setter Property="BorderBrush" Value="Transparent"/>
-    <Setter Property="BorderThickness" Value="3,0,0,0"/>
+    <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="SnapsToDevicePixels" Value="True"/>
     <Setter Property="ValidationErrorTemplate" Value="{x:Null}"/>
     <Style.Triggers>
@@ -87,10 +92,9 @@
       </Trigger>
       <Trigger Property="IsSelected" Value="True">
         <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource AccentTextBrush}"/>
       </Trigger>
       <!-- Selected takes precedence over hover; inactive selection remains visible
-           without keeping the active blue selection stripe. -->
+           with the theme’s inactive selection brush. -->
       <MultiTrigger>
         <MultiTrigger.Conditions>
           <Condition Property="IsSelected" Value="True"/>
@@ -104,9 +108,11 @@
           <Condition Property="Selector.IsSelectionActive" Value="False"/>
         </MultiTrigger.Conditions>
         <Setter Property="Background" Value="{DynamicResource InactiveSelectedBrush}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
       </MultiTrigger>
       <Trigger Property="Validation.HasError" Value="True">
+        <!-- Validation is exceptional; keep the native row error outline
+             without reserving space on normal or selected rows. -->
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BorderBrush" Value="{DynamicResource DangerTextBrush}"/>
         <Setter Property="ToolTip" Value="{Binding (Validation.Errors)[0].ErrorContent, RelativeSource={RelativeSource Self}}"/>
       </Trigger>
@@ -153,6 +159,7 @@
     <Setter Property="RowHeaderWidth" Value="28"/>
     <!-- RowHeight is a Double; use a typed NaN to bypass BAML string conversion. -->
     <Setter Property="RowHeight" Value="{x:Static sys:Double.NaN}"/>
+    <Setter Property="MinRowHeight" Value="{DynamicResource ListRowHeight}"/>
   </Style>
   <!-- A flat, full-bleed workspace surface is opt-in; embedded grids stay elevated. -->
   <Style x:Key="WorkspaceDataGridStyle" TargetType="DataGrid"

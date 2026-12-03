@@ -8,7 +8,7 @@
             <StackPanel>
               <TextBlock Text="Read-only DataGrid" Style="{StaticResource ShowcaseSectionTitle}" Margin="0,0,0,6"/>
               <TextBlock Text="Select rows and sort by either column. The data is read-only." Style="{StaticResource ShowcaseDescription}" Margin="0,0,0,12"/>
-              <DataGrid x:Name="DemoGrid" Style="{StaticResource ReadOnlyDataGridStyle}" Height="184" AutomationProperties.Name="Read-only data grid">
+              <DataGrid x:Name="DemoGrid" Style="{StaticResource ReadOnlyDataGridStyle}" Height="184" RowHeight="32" SelectionUnit="FullRow" AutomationProperties.Name="Read-only data grid">
                 <DataGrid.Columns>
                   <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
                   <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110"/>

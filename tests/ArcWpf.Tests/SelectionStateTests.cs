@@ -66,7 +66,7 @@ public sealed class SelectionStateTests
     [Theory]
     [InlineData(ThemePreference.Light)]
     [InlineData(ThemePreference.Dark)]
-    public void Grid_row_and_cells_share_active_and_inactive_selection(ThemePreference mode)
+    public void Grid_full_row_selection_is_layout_neutral_and_painted_once(ThemePreference mode)
     {
         RunSta(() =>
         {
@@ -76,13 +76,14 @@ public sealed class SelectionStateTests
             var grid = new DataGrid
             {
                 Height = 150,
+                RowHeight = 32,
                 AutoGenerateColumns = false,
                 CanUserAddRows = false,
                 SelectionMode = DataGridSelectionMode.Single,
                 SelectionUnit = DataGridSelectionUnit.FullRow,
                 ItemsSource = new[] { "First", "Second" },
             };
-            grid.Columns.Add(new DataGridTextColumn { Header = "Name", Binding = new Binding(".") });
+            grid.Columns.Add(new DataGridTextColumn { Header = "Name", Binding = new Binding("."), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
             var outside = new Button { Content = "Outside" };
             window.Content = new StackPanel { Children = { grid, outside } };
 
@@ -101,8 +102,13 @@ public sealed class SelectionStateTests
                 Assert.True(cell.IsSelected);
                 Assert.True(Selector.GetIsSelectionActive(row));
                 AssertBrushEquals(window, "SelectedBrush", row.Background);
-                AssertBrushEquals(window, "AccentTextBrush", row.BorderBrush);
-                AssertBrushEquals(window, "SelectedBrush", cell.Background);
+                Assert.Equal(new Thickness(0), row.BorderThickness);
+                Assert.Equal(Colors.Transparent, BrushColor(cell.Background));
+                Assert.True(row.MinHeight <= grid.RowHeight);
+                var position = cell.TranslatePoint(new Point(), row);
+                var size = row.RenderSize;
+                Assert.Equal(0, position.X, 1);
+                Assert.True(grid.GridLinesVisibility == DataGridGridLinesVisibility.Horizontal);
 
                 Assert.True(outside.Focus());
                 Flush(window);
@@ -110,13 +116,58 @@ public sealed class SelectionStateTests
                 Assert.True(row.IsSelected);
                 AssertBrushEquals(window, "InactiveSelectedBrush", row.Background);
                 Assert.Equal(Colors.Transparent, BrushColor(row.BorderBrush));
-                AssertBrushEquals(window, "InactiveSelectedBrush", cell.Background);
+                Assert.Equal(Colors.Transparent, BrushColor(cell.Background));
+                Assert.Equal(new Thickness(0), row.BorderThickness);
+                Assert.Equal(position, cell.TranslatePoint(new Point(), row));
+                Assert.Equal(size, row.RenderSize);
 
                 Assert.True(cell.Focus());
                 Flush(window);
                 AssertBrushEquals(window, "SelectedBrush", row.Background);
-                AssertBrushEquals(window, "AccentTextBrush", row.BorderBrush);
+                Assert.Equal(new Thickness(0), row.BorderThickness);
+                Assert.Equal(Colors.Transparent, BrushColor(cell.Background));
+                Assert.Equal(position, cell.TranslatePoint(new Point(), row));
+                Assert.Equal(size, row.RenderSize);
+            }
+            finally { window.Close(); }
+        });
+    }
+
+    [Theory]
+    [InlineData(DataGridSelectionUnit.Cell)]
+    [InlineData(DataGridSelectionUnit.CellOrRowHeader)]
+    public void Grid_cell_only_selection_retains_its_background(DataGridSelectionUnit unit)
+    {
+        RunSta(() =>
+        {
+            var window = CreateHost();
+            using var themes = new ThemeManager(window.Resources);
+            themes.Apply(ThemePreference.Dark);
+            var grid = new DataGrid
+            {
+                Height = 150, AutoGenerateColumns = false, CanUserAddRows = false,
+                SelectionUnit = unit, ItemsSource = new[] { "First", "Second" }
+            };
+            var column = new DataGridTextColumn { Header = "Name", Binding = new Binding(".") };
+            grid.Columns.Add(column);
+            var outside = new Button { Content = "Outside" };
+            window.Content = new StackPanel { Children = { grid, outside } };
+            try
+            {
+                window.Show();
+                Flush(window);
+                var row = Assert.IsType<DataGridRow>(grid.ItemContainerGenerator.ContainerFromIndex(0));
+                var presenter = Assert.IsType<DataGridCellsPresenter>(FindDescendant<DataGridCellsPresenter>(row));
+                var cell = Assert.IsType<DataGridCell>(presenter.ItemContainerGenerator.ContainerFromIndex(0));
+                grid.SelectedCells.Add(new DataGridCellInfo(grid.Items[0], column));
+                Assert.True(cell.Focus());
+                Flush(window);
+                Assert.True(cell.IsSelected);
+                Assert.False(row.IsSelected);
                 AssertBrushEquals(window, "SelectedBrush", cell.Background);
+                Assert.True(outside.Focus());
+                Flush(window);
+                AssertBrushEquals(window, "InactiveSelectedBrush", cell.Background);
             }
             finally { window.Close(); }
         });
