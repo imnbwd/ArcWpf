@@ -15,7 +15,7 @@ ArcWpf brings a consistent visual system to native WPF controls, with custom win
 - **Application-ready primitives:** window chrome, search and numeric inputs, navigation, feedback, loading states, settings cards and modal dialogs.
 - **Developer experience:** interactive Showcase, copyable XAML examples, theme switching, keyboard focus cues, localization hooks and DPI-aware window integration.
 
-**Status:** pre-release. No public NuGet release is published yet. The project license is Apache-2.0 (see [License](#license)); repository access and package publication are managed separately.
+**Status:** early development. Automated NuGet releases target GitHub Packages, not public nuget.org. The project license is Apache-2.0 (see [License](#license)); repository access and package publication are managed separately.
 
 [Quick start](#five-minute-integration) · [Component catalog](#component-catalog) · [Theming](#theming) · [Showcase](#showcase) · [Documentation](#documentation)
 
@@ -51,7 +51,7 @@ Use a Git submodule if you need a pinned source revision. Do not copy individual
 
 ### NuGet
 
-ArcWpf is packable and configured for GitHub Packages. A public package feed/release is not yet available. For local evaluation, run from the repository root:
+ArcWpf is packable and configured for automatic GitHub Packages releases after successful main-branch validation. For local evaluation, run from the repository root:
 
 ```powershell
 dotnet pack src/ArcWpf/ArcWpf.csproj -c Release -p:PackageVersion=0.1.0 -o ./artifacts/packages
@@ -63,7 +63,7 @@ Configure that folder as a local package source and reference the exact version 
 <PackageReference Include="ArcWpf" Version="0.1.0" />
 ```
 
-The version above is an example, not a published version. For authenticated GitHub Packages consumption, exact commands and the tag-triggered release process, see the [GitHub Packages guide](docs/GITHUB_PACKAGES.md). Normal pushes do not publish packages.
+The version above is an example, not a published version. For authenticated GitHub Packages consumption, exact commands and the automatic main-branch release process, see the [GitHub Packages guide](docs/GITHUB_PACKAGES.md). Each successful main push publishes a versioned package; PRs and feature branches only validate.
 
 ## Five-minute integration
 

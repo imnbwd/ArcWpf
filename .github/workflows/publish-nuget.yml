@@ -2,15 +2,15 @@ name: Publish NuGet package
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: arcwpf-nuget-publish
-  cancel-in-progress: false
+# Every main push gets its own immutable package version. Do not use a
+# shared concurrency group: GitHub can replace an older pending run.
+env:
+  VERSION_PREFIX: '0.1'
 
 jobs:
   publish:
@@ -20,26 +20,20 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Validate release tag and main ancestry
+      - name: Resolve immutable package version
         id: version
         shell: pwsh
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          if ($env:RELEASE_TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$') {
-            throw "Only semantic version tags like v0.1.0 or v0.2.0-preview.1 may publish."
+          if ($env:VERSION_PREFIX -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+            throw "VERSION_PREFIX must be major.minor."
           }
-          git merge-base --is-ancestor HEAD origin/main
-          if ($LASTEXITCODE -ne 0) {
-            throw "Release tags must point to a commit already contained in main."
-          }
-          "version=$($env:RELEASE_TAG.Substring(1))" >> $env:GITHUB_OUTPUT
+          $version = "$env:VERSION_PREFIX.$env:GITHUB_RUN_NUMBER"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "ArcWpf $version for commit $env:GITHUB_SHA"
 
       - name: Restore
         run: dotnet restore ArcWpf.slnx
@@ -54,7 +48,7 @@ jobs:
       - name: Pack
         shell: pwsh
         run: |
-          dotnet pack src/ArcWpf/ArcWpf.csproj -c Release --no-build -p:Version=${{ steps.version.outputs.version }} -o "$env:RUNNER_TEMP/arcwpf-packages"
+          dotnet pack src/ArcWpf/ArcWpf.csproj -c Release --no-build -p:Version=${{ steps.version.outputs.version }} -p:RepositoryCommit=$env:GITHUB_SHA -o "$env:RUNNER_TEMP/arcwpf-packages"
           if ($LASTEXITCODE -ne 0) { throw "NuGet pack failed." }
 
       - name: Smoke-test an independent WPF NuGet consumer
@@ -78,7 +72,10 @@ jobs:
           try {
             $package = Join-Path "$env:RUNNER_TEMP/arcwpf-packages" "ArcWpf.$env:PACKAGE_VERSION.nupkg"
             dotnet nuget push "$package" --source "$name"
-            if ($LASTEXITCODE -ne 0) { throw "GitHub Packages publication failed." }
+            if ($LASTEXITCODE -ne 0) { throw "GitHub Packages publication failed. If rerunning an already published version, verify the existing package rather than overwriting it." }
+            "### Published ArcWpf $env:PACKAGE_VERSION" >> $env:GITHUB_STEP_SUMMARY
+            "Feed: $feed" >> $env:GITHUB_STEP_SUMMARY
+            "Source commit: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
           }
           finally {
             dotnet nuget remove source "$name" | Out-Null
