@@ -3,6 +3,7 @@ name: Publish NuGet package
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,12 +15,15 @@ env:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
     permissions:
       contents: read
-      packages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
@@ -56,29 +60,31 @@ jobs:
         run: |
           & ./.github/scripts/verify-nuget-package.ps1 -Version "${{ steps.version.outputs.version }}" -PackageDir "$env:RUNNER_TEMP/arcwpf-packages"
 
-      - name: Publish to GitHub Packages
+      - name: Verify NuGet account configuration
         shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_OWNER: ${{ github.repository_owner }}
-          GH_ACTOR: ${{ github.actor }}
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_USER)) {
+            throw "Set repository Actions variable NUGET_USER to the NuGet.org profile name and configure the Trusted Publishing policy (see docs/NUGET_PUBLISHING.md)."
+          }
+
+      - name: NuGet.org login (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Publish to NuGet.org
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
           PACKAGE_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          # No long-lived PAT, no committed NuGet credentials or sources.
-          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { throw "GITHUB_TOKEN is unavailable." }
-          $feed = "https://nuget.pkg.github.com/$env:GH_OWNER/index.json"
-          $name = "arcwpf-publish"
-          dotnet nuget add source "$feed" --name "$name" --username "$env:GH_ACTOR" --password "$env:GH_TOKEN" --store-password-in-clear-text
-          if ($LASTEXITCODE -ne 0) { throw "NuGet feed authentication failed." }
-          try {
-            $package = Join-Path "$env:RUNNER_TEMP/arcwpf-packages" "ArcWpf.$env:PACKAGE_VERSION.nupkg"
-            # GitHub Packages expects the token as the push API key as well as source credentials.
-            dotnet nuget push "$package" --source "$name" --api-key "$env:GH_TOKEN"
-            if ($LASTEXITCODE -ne 0) { throw "GitHub Packages publication failed. For 403, check packages:write and the package Actions access for this repository. For an existing version, verify the package rather than overwriting it." }
-            "### Published ArcWpf $env:PACKAGE_VERSION" >> $env:GITHUB_STEP_SUMMARY
-            "Feed: $feed" >> $env:GITHUB_STEP_SUMMARY
-            "Source commit: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
-          }
-          finally {
-            dotnet nuget remove source "$name" | Out-Null
-          }
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) { throw "NuGet.org did not issue a temporary API key." }
+          $package = Join-Path "$env:RUNNER_TEMP/arcwpf-packages" "ArcWpf.$env:PACKAGE_VERSION.nupkg"
+          dotnet nuget push "$package" --source "https://api.nuget.org/v3/index.json" --api-key "$env:NUGET_API_KEY"
+          if ($LASTEXITCODE -ne 0) { throw "NuGet.org publication failed. Verify the Trusted Publishing policy, package ownership and version availability; never overwrite an existing version." }
+          "### Published ArcWpf $env:PACKAGE_VERSION to NuGet.org" >> $env:GITHUB_STEP_SUMMARY
+          "Package: https://www.nuget.org/packages/ArcWpf/$env:PACKAGE_VERSION" >> $env:GITHUB_STEP_SUMMARY
+          "Source commit: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY

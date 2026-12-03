@@ -15,7 +15,7 @@ ArcWpf brings a consistent visual system to native WPF controls, with custom win
 - **Application-ready primitives:** window chrome, search and numeric inputs, navigation, feedback, loading states, settings cards and modal dialogs.
 - **Developer experience:** interactive Showcase, copyable XAML examples, theme switching, keyboard focus cues, localization hooks and DPI-aware window integration.
 
-**Status:** early development. Automated NuGet releases target GitHub Packages, not public nuget.org. The project license is Apache-2.0 (see [License](#license)); repository access and package publication are managed separately.
+**Status:** early development. Automated package releases target public NuGet.org after successful validation and Trusted Publishing authorization. The project license is Apache-2.0 (see [License](#license)); repository access and package publication are managed separately.
 
 [Quick start](#five-minute-integration) · [Component catalog](#component-catalog) · [Theming](#theming) · [Showcase](#showcase) · [Documentation](#documentation)
 
@@ -51,7 +51,7 @@ Use a Git submodule if you need a pinned source revision. Do not copy individual
 
 ### NuGet
 
-ArcWpf is packable and configured for automatic GitHub Packages releases after successful main-branch validation. For local evaluation, run from the repository root:
+ArcWpf is packable and configured for automatic NuGet.org releases after successful main-branch validation. Once the package has been published and indexed, install an exact published version from the default NuGet.org source. For local evaluation, run from the repository root:
 
 ```powershell
 dotnet pack src/ArcWpf/ArcWpf.csproj -c Release -p:PackageVersion=0.1.0 -o ./artifacts/packages
@@ -63,7 +63,7 @@ Configure that folder as a local package source and reference the exact version 
 <PackageReference Include="ArcWpf" Version="0.1.0" />
 ```
 
-The version above is an example, not a published version. For authenticated GitHub Packages consumption, exact commands and the automatic main-branch release process, see the [GitHub Packages guide](docs/GITHUB_PACKAGES.md). Each successful main push publishes a versioned package; PRs and feature branches only validate.
+The version above is an example, not a published version. For NuGet.org installation and the automatic main-branch release process, see the [NuGet publishing guide](docs/NUGET_PUBLISHING.md). Once Trusted Publishing is configured, successful main pushes and manual main runs publish versioned packages; PRs and feature branches only validate.
 
 ## Five-minute integration
 
@@ -329,7 +329,7 @@ Explore 11 categories and 43 demo sections, live appearance and accent controls,
 | [Integration, themes and window chrome](docs/INTEGRATION.md) | ThemeManager lifecycle, accent modes, title-bar slots, MVVM, resource overrides, troubleshooting |
 | [Controls and usage](docs/CONTROLS.md) | Native and custom components, XAML and C# recipes, behavior, keyboard and accessibility |
 | [Architecture](docs/ARCHITECTURE.md) | Resource ordering, implementation boundaries and source provenance |
-| [GitHub Packages](docs/GITHUB_PACKAGES.md) | Build, authenticate, install and release |
+| [NuGet publishing](docs/NUGET_PUBLISHING.md) | Build, authenticate, install and release |
 | [Visual acceptance](docs/UX-VISUAL-ACCEPTANCE.md) | Theme, contrast, DPI and runtime checks |
 
 ## Build and contribute
@@ -341,7 +341,7 @@ dotnet build ArcWpf.slnx -c Release
 dotnet test tests/ArcWpf.Tests/ArcWpf.Tests.csproj -c Release
 ```
 
-The solution contains the library, interactive Showcase and Windows STA tests. The independent NuGet consumer smoke project is validated from a locally packed package, not a project reference. See the [GitHub Packages guide](docs/GITHUB_PACKAGES.md).
+The solution contains the library, interactive Showcase and Windows STA tests. The independent NuGet consumer smoke project is validated from a locally packed package, not a project reference. See the [NuGet publishing guide](docs/NUGET_PUBLISHING.md).
 
 Report reproducible issues with the ArcWpf revision, .NET/Windows version, theme, accent, DPI, a minimal XAML sample and the full inner exception when relevant. Prefer small, focused changes with regression tests. Test actual shown windows, menus and deferred templates; successful compilation does not prove correct WPF runtime behavior.
 
