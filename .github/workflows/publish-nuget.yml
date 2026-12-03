@@ -65,14 +65,16 @@ jobs:
           PACKAGE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           # No long-lived PAT, no committed NuGet credentials or sources.
+          if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { throw "GITHUB_TOKEN is unavailable." }
           $feed = "https://nuget.pkg.github.com/$env:GH_OWNER/index.json"
           $name = "arcwpf-publish"
           dotnet nuget add source "$feed" --name "$name" --username "$env:GH_ACTOR" --password "$env:GH_TOKEN" --store-password-in-clear-text
           if ($LASTEXITCODE -ne 0) { throw "NuGet feed authentication failed." }
           try {
             $package = Join-Path "$env:RUNNER_TEMP/arcwpf-packages" "ArcWpf.$env:PACKAGE_VERSION.nupkg"
-            dotnet nuget push "$package" --source "$name"
-            if ($LASTEXITCODE -ne 0) { throw "GitHub Packages publication failed. If rerunning an already published version, verify the existing package rather than overwriting it." }
+            # GitHub Packages expects the token as the push API key as well as source credentials.
+            dotnet nuget push "$package" --source "$name" --api-key "$env:GH_TOKEN"
+            if ($LASTEXITCODE -ne 0) { throw "GitHub Packages publication failed. For 403, check packages:write and the package Actions access for this repository. For an existing version, verify the package rather than overwriting it." }
             "### Published ArcWpf $env:PACKAGE_VERSION" >> $env:GITHUB_STEP_SUMMARY
             "Feed: $feed" >> $env:GITHUB_STEP_SUMMARY
             "Source commit: $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY

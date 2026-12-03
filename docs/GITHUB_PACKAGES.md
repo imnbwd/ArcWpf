@@ -29,7 +29,7 @@ No step in this workflow can publish to GitHub Packages; CI permissions are `con
 
 For example, with prefix `0.1`, workflow run number 1 publishes `0.1.1`, run 2 publishes `0.1.2`. These are examples, not guarantees of the first actual version. Failed runs may leave gaps. A rerun uses the same version, and a new push has a new run number. Different releases are allowed to finish independently; package version ordering is determined by SemVer, not completion time. If a version already exists, publication fails rather than overwriting or silently skipping it. If the workflow is recreated or the prefix is changed, ensure the computed version has not already been published.
 
-Only the final publishing step configures the authenticated GitHub Packages source using the ephemeral `GITHUB_TOKEN`. Credentials are never committed. The source is removed afterward; the runner is ephemeral. The workflow summary records the version, feed and source commit on success.
+Only the final publishing step configures the authenticated GitHub Packages source using the ephemeral `GITHUB_TOKEN`, and passes that same token to `dotnet nuget push --api-key`. Credentials are never committed. The source is removed afterward; the runner is ephemeral. The workflow summary records the version, feed and source commit on success.
 
 GitHub Packages associates the package with the repository specified by its `RepositoryUrl`, subject to account/package access policy. This is not a publication to public nuget.org.
 
@@ -92,6 +92,7 @@ Package publication and application upgrades are separate. Pin a concrete ArcWpf
 | Publish workflow did not start | Verify the push targeted `main` and Actions are enabled. |
 | Version validation fails | Check the numeric major.minor `VERSION_PREFIX`. |
 | Package cannot be found from a consumer | Verify the version actually exists, feed URL, package access, and local token credentials. |
+| Publish gets 403 | Check the job token has `packages: write`, the push passes `--api-key` with `GITHUB_TOKEN`, and an existing package grants the ArcWpf repository write access under Manage Actions access. Do not commit a token. |
 | Consumer CI gets 401/403 | Grant the consuming repo access to this package and set `permissions: packages: read`, or use an authorized PAT (classic) if repository permissions cannot be granted. |
 | NuGet package already exists | A rerun retains its original version. Verify the existing package; a new main push produces a new run number. Never overwrite a package. |
 | Build passes but local package smoke fails | Check packed DLL/README, framework identifier, NuGet source, and exact PackageReference version. |
