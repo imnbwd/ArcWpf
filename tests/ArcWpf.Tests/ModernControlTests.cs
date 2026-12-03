@@ -186,6 +186,7 @@ public sealed class ModernControlTests
             Assert.Empty(primaryCommand.Arguments);
             menu.IsOpen = false;
             host.Flush();
+            Assert.Equal(Colors.Transparent, Assert.IsType<SolidColorBrush>(dropDown.Background).Color);
 
             Assert.Equal(SelectionMode.Single, segments.SelectionMode);
             Assert.Equal("List", segments.SelectedItem);

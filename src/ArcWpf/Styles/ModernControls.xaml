@@ -291,7 +291,7 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <DataTrigger Binding="{Binding DropDownMenu.IsOpen, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <DataTrigger Binding="{Binding DropDownMenu.IsOpen, RelativeSource={RelativeSource Self}}" Value="True">
               <Setter TargetName="PART_DropDown" Property="Background" Value="{DynamicResource SelectedBrush}"/>
             </DataTrigger>
             <Trigger Property="DropDownMenu" Value="{x:Null}"><Setter TargetName="PART_DropDown" Property="IsEnabled" Value="False"/></Trigger>
