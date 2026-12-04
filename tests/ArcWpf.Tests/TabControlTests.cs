@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Windows;
@@ -82,6 +83,86 @@ public sealed class TabControlTests
             Assert.Equal(Visibility.Visible, focus.Visibility);
             FocusCue.SetVisible(second, false);
         });
+    }
+
+    [Theory]
+    [InlineData("ArcTabControlStyle", ThemePreference.Light)]
+    [InlineData("ArcTabControlStyle", ThemePreference.Dark)]
+    [InlineData("CompactTabControlStyle", ThemePreference.Light)]
+    [InlineData("CompactTabControlStyle", ThemePreference.Dark)]
+    public void Header_hover_is_scoped_to_header_and_excludes_selected_and_disabled_tabs(
+        string styleKey, ThemePreference theme)
+    {
+        RunSta(() =>
+        {
+            using var host = new WindowScope();
+            using var themes = new ThemeManager(host.Window.Resources);
+            themes.Apply(theme);
+            var tabs = MakeTabs(2);
+            tabs.Style = (Style)host.Window.FindResource(styleKey);
+            var contentButton = new Button { Content = "Content action" };
+            var first = (TabItem)tabs.Items[0];
+            var second = (TabItem)tabs.Items[1];
+            first.Content = contentButton;
+            host.Window.Content = tabs;
+            host.Window.Show();
+            Flush(host.Window);
+
+            // Inspect the actual applied template instead of moving the global
+            // mouse cursor, which is unreliable on headless Windows CI.
+            foreach (var item in new[] { first, second })
+            {
+                item.ApplyTemplate();
+                var root = Assert.IsType<Grid>(item.Template.FindName("Root", item));
+                Assert.Equal(Colors.Transparent,
+                    Assert.IsType<SolidColorBrush>(root.Background).Color);
+                var hover = Assert.Single(item.Template.Triggers.OfType<MultiTrigger>()
+                    .Where(trigger => trigger.Setters.OfType<Setter>().Any(setter =>
+                        setter.TargetName == "HoverSurface" &&
+                        setter.Property == Border.BackgroundProperty)));
+                Assert.Equal(3, hover.Conditions.Count);
+                Assert.Contains(hover.Conditions.Cast<Condition>(), condition =>
+                    condition.SourceName == "Root" &&
+                    condition.Property == UIElement.IsMouseOverProperty &&
+                    Equals(condition.Value, true));
+                Assert.Contains(hover.Conditions.Cast<Condition>(), condition =>
+                    string.IsNullOrEmpty(condition.SourceName) &&
+                    condition.Property == TabItem.IsSelectedProperty &&
+                    Equals(condition.Value, false));
+                Assert.Contains(hover.Conditions.Cast<Condition>(), condition =>
+                    string.IsNullOrEmpty(condition.SourceName) &&
+                    condition.Property == UIElement.IsEnabledProperty &&
+                    Equals(condition.Value, true));
+                Assert.DoesNotContain(item.Template.Triggers.OfType<Trigger>(), trigger =>
+                    trigger.Property == UIElement.IsMouseOverProperty);
+            }
+
+            AssertSelectedHeader(first);
+            contentButton.Focus();
+            Flush(host.Window);
+            AssertSelectedHeader(first);
+
+            tabs.SelectedIndex = 1;
+            Flush(host.Window);
+            AssertSelectedHeader(second);
+            Assert.Equal(Visibility.Collapsed,
+                Assert.IsType<Border>(first.Template.FindName("SelectionAccent", first)).Visibility);
+
+            first.IsEnabled = false;
+            Flush(host.Window);
+            Assert.Equal(Colors.Transparent, Assert.IsType<SolidColorBrush>(
+                Assert.IsType<Border>(first.Template.FindName("HoverSurface", first)).Background).Color);
+            AssertSelectedHeader(second);
+        });
+    }
+
+    private static void AssertSelectedHeader(TabItem item)
+    {
+        Assert.True(item.IsSelected);
+        Assert.Equal(Colors.Transparent, Assert.IsType<SolidColorBrush>(
+            Assert.IsType<Border>(item.Template.FindName("HoverSurface", item)).Background).Color);
+        Assert.Equal(Visibility.Visible,
+            Assert.IsType<Border>(item.Template.FindName("SelectionAccent", item)).Visibility);
     }
 
     [Theory]
