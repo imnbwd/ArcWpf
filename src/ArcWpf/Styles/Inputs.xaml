@@ -43,16 +43,18 @@
                   CornerRadius="{DynamicResource RadiusSmall}"
                   SnapsToDevicePixels="True">
             <Grid>
+              <!-- WPF forwards control Padding to PART_ContentHost; do not apply it again as Margin. -->
               <ScrollViewer x:Name="PART_ContentHost"
                             Focusable="False"
-                            Margin="{TemplateBinding Padding}"
                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                             HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                             VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"/>
+              <!-- TextBoxView reserves 2 DIP on each side for the bidi caret. -->
               <TextBlock x:Name="Placeholder"
                          Text="{Binding Path=(controls:InputAssist.Placeholder), RelativeSource={RelativeSource TemplatedParent}}"
                          Foreground="{DynamicResource MutedTextBrush}"
                          Margin="{TemplateBinding Padding}"
+                         Padding="2,0"
                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                          TextTrimming="CharacterEllipsis" TextWrapping="Wrap"
                          IsHitTestVisible="False"
@@ -116,12 +118,13 @@
             <Grid>
               <ScrollViewer x:Name="PART_ContentHost"
                             Focusable="False"
-                            Margin="{TemplateBinding Padding}"
                             VerticalAlignment="Center"/>
+              <!-- TextBoxView reserves 2 DIP on each side for the bidi caret. -->
               <TextBlock x:Name="Placeholder"
                          Text="{Binding Path=(controls:InputAssist.Placeholder), RelativeSource={RelativeSource TemplatedParent}}"
                          Foreground="{DynamicResource MutedTextBrush}"
                          Margin="{TemplateBinding Padding}"
+                         Padding="2,0"
                          VerticalAlignment="Center"
                          TextTrimming="CharacterEllipsis"
                          IsHitTestVisible="False"
@@ -640,7 +643,6 @@
                   BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                   CornerRadius="{DynamicResource RadiusSmall}" SnapsToDevicePixels="True">
             <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                          Margin="{TemplateBinding Padding}"
                           HorizontalScrollBarVisibility="{TemplateBinding HorizontalScrollBarVisibility}"
                           VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}"/>
           </Border>
