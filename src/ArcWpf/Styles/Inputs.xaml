@@ -132,13 +132,9 @@
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <MultiDataTrigger>
-              <MultiDataTrigger.Conditions>
-                <Condition Binding="{Binding Path=(controls:InputAssist.IsEmpty), RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
-
-              </MultiDataTrigger.Conditions>
+            <Trigger Property="controls:InputAssist.IsEmpty" Value="True">
               <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
-            </MultiDataTrigger>
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputHoverBorderBrush}"/>
             </Trigger>
