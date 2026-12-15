@@ -28,10 +28,10 @@ public sealed class InputPaddingTests
             using var themes = new ThemeManager(host.Resources);
             themes.Apply(mode);
 
-            var text = new TextBox { Height = 40, FontSize = 15, Padding = new Thickness(10, 0, 10, 0) };
-            var multiline = new TextBox { Height = 90, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
-            var password = new PasswordBox { Height = 40, Padding = new Thickness(10, 0, 10, 0) };
-            var richText = new RichTextBox { Height = 90, Padding = new Thickness(10, 5, 12, 7) };
+            var text = new TextBox { Name = "SingleLine", Height = 40, FontSize = 15, Padding = new Thickness(10, 0, 10, 0) };
+            var multiline = new TextBox { Name = "MultiLine", Height = 90, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap };
+            var password = new PasswordBox { Name = "Password", Height = 40, Padding = new Thickness(10, 0, 10, 0) };
+            var richText = new RichTextBox { Name = "RichText", Height = 90, Padding = new Thickness(10, 5, 12, 7) };
             foreach (var field in new Control[] { text, multiline, password })
                 InputAssist.SetPlaceholder(field, "Enter a value");
 
@@ -40,6 +40,8 @@ public sealed class InputPaddingTests
             {
                 host.Show();
                 Flush(host);
+                Assert.True(InputAssist.GetTrackPassword(password));
+                Assert.True(InputAssist.GetIsEmpty(password));
                 foreach (var field in new Control[] { text, multiline, password })
                 {
                     AssertPlaceholderAlignment(field);
@@ -58,13 +60,16 @@ public sealed class InputPaddingTests
                 multiline.Text = "First line";
                 password.Password = "secret";
                 Flush(host);
+                Assert.False(InputAssist.GetIsEmpty(password));
                 foreach (var field in new Control[] { text, multiline, password })
-                    Assert.Equal(Visibility.Collapsed, GetPlaceholder(field).Visibility);
+                    Assert.True(GetPlaceholder(field).Visibility == Visibility.Collapsed,
+                        $"{field.Name}: non-empty input must hide the placeholder.");
 
                 text.Clear();
                 multiline.Clear();
                 password.Clear();
                 Flush(host);
+                Assert.True(InputAssist.GetIsEmpty(password));
                 foreach (var field in new Control[] { text, multiline, password })
                     AssertPlaceholderAlignment(field);
             }
@@ -87,7 +92,8 @@ public sealed class InputPaddingTests
     {
         var contentHost = AssertNativePadding(field);
         var placeholder = GetPlaceholder(field);
-        Assert.Equal(Visibility.Visible, placeholder.Visibility);
+        Assert.True(placeholder.Visibility == Visibility.Visible,
+            $"{field.Name}: empty input must show the placeholder (actual: {placeholder.Visibility}).");
         Assert.Equal(field.Padding, placeholder.Margin);
         Assert.False(placeholder.IsHitTestVisible);
 
@@ -96,7 +102,8 @@ public sealed class InputPaddingTests
         var editor = Assert.IsAssignableFrom<FrameworkElement>(contentHost.Content);
         var textX = editor.TranslatePoint(new Point(0, 0), field).X;
         var placeholderX = placeholder.TranslatePoint(new Point(placeholder.Padding.Left, 0), field).X;
-        Assert.InRange(Math.Abs(textX - placeholderX), 0d, 1d);
+        Assert.True(Math.Abs(textX - placeholderX) <= 1d,
+            $"{field.Name}: editor X={textX:F2}, placeholder X={placeholderX:F2}.");
     }
 
     private static void Flush(Window host)
