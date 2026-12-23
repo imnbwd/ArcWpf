@@ -43,9 +43,11 @@
             <Trigger Property="IsPressed" Value="True">
               <Setter TargetName="PressLayer" Property="Opacity" Value="1"/>
             </Trigger>
-            <DataTrigger Binding="{Binding Path=(controls:FocusCue.Visible), RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+            <!-- The caption button is itself created by ArcWindow's template. Read
+                 its own focus cue, not the outer window's template state. -->
+            <Trigger Property="controls:FocusCue.Visible" Value="True">
               <Setter TargetName="FocusRing" Property="Opacity" Value="1"/>
-            </DataTrigger>
+            </Trigger>
             <Trigger Property="IsEnabled" Value="False">
               <Setter Property="Opacity" Value="{DynamicResource DisabledOpacity}"/>
             </Trigger>

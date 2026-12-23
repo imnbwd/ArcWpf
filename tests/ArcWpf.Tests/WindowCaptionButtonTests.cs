@@ -4,8 +4,11 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Threading;
+using ArcWpf.Behaviors;
 using ArcWpf.Controls;
+using ArcWpf.Theming;
 using Xunit;
 
 namespace ArcWpf.Tests;
@@ -38,6 +41,61 @@ public sealed class WindowCaptionButtonTests
             Assert.Equal(Visibility.Visible, Button(window, "MaximizeButton").Visibility);
             Assert.Equal(Visibility.Visible, Button(window, "CloseButton").Visibility);
             AssertCaptionWidth(window, 3);
+        });
+    }
+
+    [Theory]
+    [InlineData("Theme.xaml", ThemePreference.Light)]
+    [InlineData("Theme.xaml", ThemePreference.Dark)]
+    [InlineData("Theme.xaml", ThemePreference.HighContrast)]
+    [InlineData("WindowOnly.xaml", ThemePreference.Light)]
+    [InlineData("WindowOnly.xaml", ThemePreference.Dark)]
+    [InlineData("WindowOnly.xaml", ThemePreference.HighContrast)]
+    public void Caption_focus_rings_follow_each_button_not_the_window(string entryPoint, ThemePreference mode)
+    {
+        RunSta(() =>
+        {
+            using var context = new WindowContext(entryPoint);
+            var window = context.Window;
+            using var themes = new ThemeManager(window.Resources);
+            themes.Apply(mode);
+            window.Show();
+            Flush(window);
+
+            var buttons = new[] { Button(window, "MinimizeButton"), Button(window, "MaximizeButton"), Button(window, "CloseButton") };
+            var rings = buttons.Select(button =>
+            {
+                Assert.Same(window, button.TemplatedParent);
+                button.ApplyTemplate();
+                FocusCue.SetVisible(button, false);
+                return Assert.IsType<Border>(button.Template.FindName("FocusRing", button));
+            }).ToArray();
+
+            // Drive the real template through the state normally set by FocusCue.
+            // An outer window focus cue must not light up all of the caption buttons.
+            FocusCue.SetVisible(window, true);
+            Flush(window);
+            Assert.All(rings, ring => Assert.Equal(0d, ring.Opacity));
+
+            for (var i = 0; i < buttons.Length; i++)
+            {
+                FocusCue.SetVisible(buttons[i], true);
+                Flush(window);
+                for (var j = 0; j < rings.Length; j++)
+                    Assert.Equal(i == j ? 1d : 0d, rings[j].Opacity);
+
+                Assert.Equal(
+                    Assert.IsType<SolidColorBrush>(window.FindResource("FocusBorderBrush")).Color,
+                    Assert.IsType<SolidColorBrush>(rings[i].BorderBrush).Color);
+
+                FocusCue.SetVisible(buttons[i], false);
+                Flush(window);
+                Assert.All(rings, ring => Assert.Equal(0d, ring.Opacity));
+            }
+
+            FocusCue.SetVisible(window, false);
+            Flush(window);
+            Assert.All(rings, ring => Assert.Equal(0d, ring.Opacity));
         });
     }
 
