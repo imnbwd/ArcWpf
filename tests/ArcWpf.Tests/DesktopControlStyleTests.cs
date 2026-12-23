@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
 using ArcWpf.Behaviors;
@@ -149,6 +150,64 @@ public sealed class DesktopControlStyleTests
             Assert.NotNull(Part<Border>(standaloneItem, "Row"));
             Assert.Null(standaloneItem.Template.FindName("HeaderChrome", standaloneItem));
             standalone.ContextMenu.IsOpen = false;
+        });
+    }
+
+    [Theory]
+    [InlineData(ThemePreference.Light)]
+    [InlineData(ThemePreference.Dark)]
+    [InlineData(ThemePreference.HighContrast)]
+    public void Context_menu_danger_state_belongs_to_the_item_not_its_template_parent(ThemePreference mode)
+    {
+        RunSta(() =>
+        {
+            using var host = new Host();
+            using var themes = new ThemeManager(host.Window.Resources);
+            themes.Apply(mode);
+            var owner = new ContentControl
+            {
+                Template = (ControlTemplate)XamlReader.Parse("""
+                    <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                                     TargetType="ContentControl">
+                      <StackPanel>
+                        <MenuItem x:Name="DeleteItem" Header="Delete"/>
+                        <MenuItem x:Name="OpenItem" Header="Open"/>
+                      </StackPanel>
+                    </ControlTemplate>
+                    """)
+            };
+            host.Panel.Children.Add(owner);
+            owner.ApplyTemplate();
+            var danger = Assert.IsType<MenuItem>(owner.Template.FindName("DeleteItem", owner));
+            var normal = Assert.IsType<MenuItem>(owner.Template.FindName("OpenItem", owner));
+            Assert.Same(owner, danger.TemplatedParent);
+            Assert.Same(owner, normal.TemplatedParent);
+            danger.Style = normal.Style = (Style)host.Window.FindResource("ContextMenuItemStyle");
+            host.Show();
+
+            MenuAssist.SetIsDanger(owner, true);
+            host.Flush();
+            AssertBrush(host.Window, "PrimaryTextBrush", danger.Foreground);
+            AssertBrush(host.Window, "PrimaryTextBrush", normal.Foreground);
+
+            MenuAssist.SetIsDanger(owner, false);
+            MenuAssist.SetIsDanger(danger, true);
+            host.Flush();
+            AssertBrush(host.Window, "DangerTextBrush", danger.Foreground);
+            AssertBrush(host.Window, "PrimaryTextBrush", normal.Foreground);
+
+            danger.IsEnabled = false;
+            host.Flush();
+            Assert.Equal((double)host.Window.FindResource("DisabledOpacity"), danger.Opacity);
+            AssertBrush(host.Window, "PrimaryTextBrush", normal.Foreground);
+
+            danger.IsEnabled = true;
+            MenuAssist.SetIsDanger(danger, false);
+            host.Flush();
+            AssertBrush(host.Window, "PrimaryTextBrush", danger.Foreground);
+            AssertBrush(host.Window, "PrimaryTextBrush", normal.Foreground);
+            Assert.Equal(1d, danger.Opacity);
         });
     }
 
