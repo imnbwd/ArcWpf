@@ -35,9 +35,12 @@ public sealed class VisualPolishTests
                     Assert.Equal(new CornerRadius(6), chrome.CornerRadius);
                     var layers = Assert.IsType<Grid>(chrome.Child);
                     Assert.Equal(4, layers.Children.Count);
+                    // Bordered variants sit inside the 1-DIP outline (6 - 1 = 5);
+                    // Ghost has no outline and keeps the full 6-DIP curve.
+                    var expected = key == "GhostButton" ? 6 : 5;
                     Assert.All(layers.Children.OfType<Border>().Where(border =>
                         border.Name is "HoverLayer" or "PressLayer"),
-                        border => Assert.Equal(new CornerRadius(4), border.CornerRadius));
+                        border => Assert.Equal(new CornerRadius(expected), border.CornerRadius));
                 }
             }
             finally { window.Close(); }

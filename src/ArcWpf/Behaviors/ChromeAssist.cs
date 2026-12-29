@@ -35,6 +35,21 @@ public static class ChromeAssist
     public static void SetPressedBackground(DependencyObject element, Brush? value) =>
         element.SetValue(PressedBackgroundProperty, value);
 
+    // State overlays must match the inner curve of the chrome outline.
+    // Ghost buttons use a zero border and keep the full RadiusSmall curve.
+    public static readonly DependencyProperty StateCornerRadiusProperty =
+        DependencyProperty.RegisterAttached(
+            "StateCornerRadius",
+            typeof(CornerRadius),
+            typeof(ChromeAssist),
+            new FrameworkPropertyMetadata(new CornerRadius()));
+
+    public static CornerRadius GetStateCornerRadius(DependencyObject element) =>
+        (CornerRadius)element.GetValue(StateCornerRadiusProperty);
+
+    public static void SetStateCornerRadius(DependencyObject element, CornerRadius value) =>
+        element.SetValue(StateCornerRadiusProperty, value);
+
     public static readonly DependencyProperty FocusBrushProperty =
         DependencyProperty.RegisterAttached(
             "FocusBrush",

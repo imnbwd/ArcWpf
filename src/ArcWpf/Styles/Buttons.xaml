@@ -14,10 +14,10 @@
       <Grid SnapsToDevicePixels="True">
           <Border x:Name="HoverLayer" Opacity="0"
                   Background="{Binding Path=(controls:ChromeAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}"
-                  CornerRadius="{DynamicResource RadiusFocus}"/>
+                  CornerRadius="{Binding Path=(controls:ChromeAssist.StateCornerRadius), RelativeSource={RelativeSource TemplatedParent}}"/>
           <Border x:Name="PressLayer" Opacity="0"
                   Background="{Binding Path=(controls:ChromeAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}"
-                  CornerRadius="{DynamicResource RadiusFocus}"/>
+                  CornerRadius="{Binding Path=(controls:ChromeAssist.StateCornerRadius), RelativeSource={RelativeSource TemplatedParent}}"/>
           <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                             Margin="{TemplateBinding Padding}"
@@ -72,6 +72,7 @@
     <Setter Property="controls:ChromeAssist.HoverBackground" Value="{DynamicResource HoverBrush}"/>
     <Setter Property="controls:ChromeAssist.PressedBackground" Value="{DynamicResource PressedOverlayBrush}"/>
     <Setter Property="controls:ChromeAssist.FocusBrush" Value="{DynamicResource FocusBorderBrush}"/>
+    <Setter Property="controls:ChromeAssist.StateCornerRadius" Value="{DynamicResource RadiusSmallInner}"/>
     <Setter Property="Template" Value="{StaticResource ButtonChrome}"/>
   </Style>
 
@@ -96,6 +97,7 @@
     <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="Padding" Value="{DynamicResource ControlPaddingCompact}"/>
     <Setter Property="MinHeight" Value="{DynamicResource ControlHeightCompact}"/>
+    <Setter Property="controls:ChromeAssist.StateCornerRadius" Value="{DynamicResource RadiusSmall}"/>
   </Style>
 
   <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">

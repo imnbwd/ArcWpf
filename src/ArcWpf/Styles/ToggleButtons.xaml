@@ -20,7 +20,7 @@
         <ControlTemplate TargetType="ToggleButton">
           <Border x:Name="Chrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource RadiusSmall}">
             <Grid>
-              <Border x:Name="Pressed" Background="{DynamicResource PressedOverlayBrush}" CornerRadius="{DynamicResource RadiusFocus}" Visibility="Collapsed"/>
+              <Border x:Name="Pressed" Background="{DynamicResource PressedOverlayBrush}" CornerRadius="{DynamicResource RadiusSmallInner}" Visibility="Collapsed"/>
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
               <Border x:Name="MixedMark" Width="10" Height="2" Background="{DynamicResource AccentTextBrush}" VerticalAlignment="Bottom" Margin="0,0,0,3" Visibility="Collapsed" IsHitTestVisible="False"/>
               <Border x:Name="FocusRing" Margin="2" BorderThickness="2" CornerRadius="{DynamicResource RadiusFocus}" BorderBrush="{DynamicResource FocusBorderBrush}" Visibility="Collapsed" IsHitTestVisible="False"/>
